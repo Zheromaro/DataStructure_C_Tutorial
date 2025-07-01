@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(PingPong VERSION 1.0)
+project(DATASTRUCTURE VERSION 1.0)
 
 # variables
 aux_source_directory(src SRC_FILES)
@@ -8,7 +8,7 @@ aux_source_directory(src SRC_FILES)
 # ----------------------------
 
 # executable
-add_executable(PingPong ${SRC_FILES})
+add_executable(${PROJECT_NAME} ${SRC_FILES})
 
 # include && link
-target_include_directories(PingPong PUBLIC include/)
+target_include_directories(${PROJECT_NAME} PUBLIC include/)
