@@ -3,13 +3,18 @@
 #include <stdlib.h>
 #include "linkedList.h"
 
+struct List
+{
+    Element *first;
+    int elementNum;
+};
 struct Element
 {
     int number;
     Element *next;
 }; 
 
-List *Init()
+List *NewList()
 {
     List *list = malloc(sizeof(*list));
     list->elementNum = 0;
@@ -21,6 +26,7 @@ List *Init()
     element->number = 0;
     element->next = NULL;
     list->first = element;
+    
     return list;
 }
 void Release(List *list)

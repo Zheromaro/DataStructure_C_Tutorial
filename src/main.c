@@ -1,16 +1,22 @@
 #include <stdio.h>
 #include "linkedList.h"
+#include "Stack.h"
+#include "Queue.h"
 
 int main()
 {
-    List *myList = Init();
-    Add(myList, 1);
-    Add(myList, 2);
-    Add(myList, 3);
-    Add(myList, 4);
-    Add(myList, 5);
-    Add(myList, 6);
-    PrintList(myList);
-    printf("list size is : %d\n", GetSize(myList));
-    
+    Queue *myQueue = NewQueue(); // See the previous chapter
+    enqueue(myQueue, 4);
+    enqueue(myQueue, 8);
+    enqueue(myQueue, 15);
+    enqueue(myQueue, 16);
+    enqueue(myQueue, 23);
+    enqueue(myQueue, 42);
+    printf("\nStack's state :\n");
+    PrintQueue(myQueue);
+    printf("I unstack %d\n", dequeue(myQueue));
+    printf("I unstack %d\n", dequeue(myQueue));
+    printf("\nStack's state :\n");
+    PrintQueue(myQueue);
+    return 0;
 }
