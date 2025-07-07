@@ -1,6 +1,6 @@
 
 
-typedef struct Element Element;
+typedef struct Node Node;
 typedef struct Queue Queue;
 
 Queue *NewQueue();

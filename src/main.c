@@ -1,22 +1,17 @@
 #include <stdio.h>
 #include "linkedList.h"
-#include "Stack.h"
-#include "Queue.h"
 
 int main()
 {
-    Queue *myQueue = NewQueue(); // See the previous chapter
-    enqueue(myQueue, 4);
-    enqueue(myQueue, 8);
-    enqueue(myQueue, 15);
-    enqueue(myQueue, 16);
-    enqueue(myQueue, 23);
-    enqueue(myQueue, 42);
-    printf("\nStack's state :\n");
-    PrintQueue(myQueue);
-    printf("I unstack %d\n", dequeue(myQueue));
-    printf("I unstack %d\n", dequeue(myQueue));
-    printf("\nStack's state :\n");
-    PrintQueue(myQueue);
+    LinkedList *list = NewList();
+    Add(list, 4);
+    Add(list, 8);
+    Add(list, 15);
+    Add(list, 28);
+    Add(list, 36);
+    Add(list, 42);
+    AddBottom(list, 11111);
+    printf("the searched num is : %d\n", FindNode(list, 8)->number);
+    PrintList(list);
     return 0;
 }

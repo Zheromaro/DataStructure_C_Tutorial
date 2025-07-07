@@ -3,19 +3,19 @@
 #include <stdlib.h>
 #include "Queue.h"
 
-struct Element
+struct Node
 {
     int number;
-    Element *next;
+    Node *next;
 };
 struct Queue
 {
-    Element *first;
+    Node *first;
 };
 
 Queue *NewQueue(){
     Queue *q = malloc(sizeof(*q));
-    Element *element = malloc(sizeof(*element));
+    Node *element = malloc(sizeof(*element));
     if (q == NULL || element == NULL)
     {
         exit(EXIT_FAILURE);
@@ -29,7 +29,7 @@ Queue *NewQueue(){
 
 void enqueue(Queue *q, int newNumber)
 {
-    Element *new = malloc(sizeof(*new));
+    Node *new = malloc(sizeof(*new));
     if (q == NULL || new == NULL)
     {
         exit(EXIT_FAILURE);
@@ -39,7 +39,7 @@ void enqueue(Queue *q, int newNumber)
     if (q->first != NULL) // The queue is not empty
     {
         // We move to the end of the queue
-        Element *currentElement = q->first;
+        Node *currentElement = q->first;
         while (currentElement->next != NULL)
         {
             currentElement = currentElement->next;
@@ -62,7 +62,7 @@ int dequeue(Queue *queue)
     // We verify if there’s something to dequeue
     if (queue->first != NULL)
     {
-        Element *dequeuedElement = queue->first;
+        Node *dequeuedElement = queue->first;
         dequeuedNumber = dequeuedElement->number;
         queue->first = dequeuedElement->next;
         free(dequeuedElement);
@@ -80,7 +80,7 @@ void PrintQueue(Queue *q)
     if (q->first != NULL) // The queue is not empty
     {
         // We move to the end of the queue
-        Element *currentElement = q->first;
+        Node *currentElement = q->first;
         printf("%d ", currentElement->number);
         while (currentElement->next != NULL)
         {

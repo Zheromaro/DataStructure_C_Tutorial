@@ -3,22 +3,22 @@
 #include <stdlib.h>
 #include "Stack.h"
 
-struct Element
+struct Node
 {
     int number;
-    Element *next;
+    Node *next;
 };
 
 struct Stack
 {
-    Element *first;
+    Node *first;
 };
 
 
 Stack *NewStack()
 {
     Stack *stack = malloc(sizeof(*stack));
-    Element *element = malloc(sizeof(*element));
+    Node *element = malloc(sizeof(*element));
     if (stack == NULL || element == NULL)
     {
         exit(EXIT_FAILURE);
@@ -31,7 +31,7 @@ Stack *NewStack()
 }
 void stack(Stack *stk, int newNumber)
 {
-    Element *new = malloc(sizeof(*new));
+    Node *new = malloc(sizeof(*new));
     if (stk == NULL || new == NULL)
     {
         exit(EXIT_FAILURE);
@@ -47,7 +47,7 @@ int unstack(Stack *stack)
         exit(EXIT_FAILURE);
     }
     int unstackedNumber = 0;
-    Element *unstackedElement = stack->first;
+    Node *unstackedElement = stack->first;
 
     if (stack->first != NULL)
     {
@@ -63,7 +63,7 @@ void PrintStack(Stack *stack)
     {
         exit(EXIT_FAILURE);
     }
-    Element *current = stack->first;
+    Node *current = stack->first;
     while (current != NULL)
     {
         printf("%d\n", current->number);
