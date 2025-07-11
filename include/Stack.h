@@ -1,6 +1,6 @@
 
 
-typedef struct Node Node;
+typedef struct LLNode LLNode;
 typedef struct Stack Stack;
 
 Stack *NewStack();
