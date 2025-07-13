@@ -1,5 +1,4 @@
 #include <gtest/gtest.h>
-#include <gmock/gmock.h>
 
 
 extern "C" {
@@ -8,7 +7,7 @@ extern "C" {
 
 class HashTabel : public ::testing::Test
 {
-protected:
+public:
     // is available in all TEST_F
     Element table[20];
     int size = 20; 
@@ -43,8 +42,8 @@ TEST(HashTabelBase, Hash) {
 
 TEST(HashTabelBase, InitHashTable) {
     // arrange
-    Element table[20];
-    int size = 20;
+    Element table[5];
+    int size = 5;
 
     // act
     InitHashTable(table, size);

@@ -23,7 +23,21 @@ DLLNode *NewDLLNode(int value)
 
     return node;
 }
-void DLLAdd(DLinkedList *list, DLLNode *newNode)
+void DLLAdd(DLinkedList *list, int value)
+{
+    DLLNode *newNode = NewDLLNode(value);
+    if (list == NULL || newNode == NULL) exit(EXIT_FAILURE);
+
+    list->size++;
+
+    // Inserting the element
+    if (list->first != NULL) list->first->previous = newNode;
+    newNode->next = list->first;
+    // set first & last
+    list->first = newNode;
+    if (list->size == 1) list->last = newNode;
+}
+void DLLAddNode(DLinkedList *list, DLLNode *newNode)
 {
     if (list == NULL || newNode == NULL) exit(EXIT_FAILURE);
 
@@ -64,9 +78,48 @@ void DLLAddAfter(DLinkedList *list, DLLNode *node, DLLNode *newNode)
     if (node->next != NULL) node->next->previous = newNode;
     node->next = newNode;
 }
-void DLLRemove(DLinkedList *list, DLLNode **pnode)
+void DLLRemove(DLinkedList *list, int value)
 {
-    DLLNode *node = *pnode;
+    if (list == NULL || list->first == NULL) exit(EXIT_FAILURE);
+    list->size--;
+
+    // Removing
+    DLLNode *node = NULL;
+    if (value == list->last->number && value == list->first->number)
+    {
+        node = list->first;
+        list->first = NULL;
+        list->last = NULL;
+    }
+    else if (value == list->first->number) {
+        node = list->first;
+        if (list->first->next != NULL) 
+            list->first->next->previous = NULL;
+        list->first = list->first->next;
+    }
+    else if (value == list->last->number)
+    {
+        node = list->last;
+        if (list->last->previous != NULL) 
+            list->last->previous->next = NULL;
+        list->last = list->last->previous;
+    }
+    else
+    {
+        DLLNode *currentNode = list->first;
+        while (currentNode->number != value)
+        {   
+            currentNode = currentNode->next;
+        }
+        node = currentNode;
+        currentNode->previous->next = currentNode->next;
+        currentNode->next->previous = currentNode->previous;
+    }
+    
+    free(node);
+}
+void DLLRemoveNode(DLinkedList *list, DLLNode *node)
+{
     if (list == NULL || list->first == NULL || node == NULL) exit(EXIT_FAILURE);
     list->size--;
 
@@ -77,9 +130,9 @@ void DLLRemove(DLinkedList *list, DLLNode **pnode)
         list->last = NULL;
     }
     else if (node == list->first) {
-        list->first = node->next;
         if (node->next != NULL) 
             node->next->previous = NULL;
+        list->first = node->next;
     }
     else if (node == list->last)
     {
@@ -94,7 +147,6 @@ void DLLRemove(DLinkedList *list, DLLNode **pnode)
     }
     
     free(node);
-    *pnode = NULL;
 }
 void DLLRemoveAll(DLinkedList *list)
 {
@@ -104,11 +156,11 @@ void DLLRemoveAll(DLinkedList *list)
     while (current->next != NULL)
     {
         current = current->next;
-        DLLRemove(list, &current->previous);
+        DLLRemoveNode(list, current->previous);
     }
-    DLLRemove(list, &current);
+    DLLRemoveNode(list, current);
 }
-void PrintDList(DLinkedList *list)
+void DLLPrint(DLinkedList *list)
 {
     if (list == NULL) exit(EXIT_FAILURE);
     
@@ -123,7 +175,7 @@ void PrintDList(DLinkedList *list)
     }
     printf(" -> NULL\n");
 }
-bool FindDLLNode(DLinkedList *list, DLLNode *node)
+bool DLLHasNode(DLinkedList *list, DLLNode *node)
 {
     if (list == NULL) exit(EXIT_FAILURE);
     
@@ -134,4 +186,16 @@ bool FindDLLNode(DLinkedList *list, DLLNode *node)
         current = current->next;
     }
     return false;
+}
+DLLNode *DLLFindNode(DLinkedList *list, int value)
+{
+    if (list == NULL) exit(EXIT_FAILURE);
+    
+    DLLNode *current = list->first;
+    while (current != NULL)
+    {
+        if(current->number == value) return current;
+        current = current->next;
+    }
+    return NULL;
 }

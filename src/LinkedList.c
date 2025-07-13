@@ -21,7 +21,18 @@ LLNode *NewLLNode(int value)
     new->next = NULL;
     return new;
 }
-void LLAdd(LinkedList *list, LLNode *newNode)
+void LLAdd(LinkedList *list, int value)
+{
+    LLNode *newNode = NewLLNode(value);
+    if (list == NULL || newNode == NULL) exit(EXIT_FAILURE);
+
+    list->size++;
+
+    // Inserting the element 
+    newNode->next = list->first;
+    list->first = newNode;
+}
+void LLAddNode(LinkedList *list, LLNode *newNode)
 {
     if (list == NULL || newNode == NULL) exit(EXIT_FAILURE);
 
@@ -62,9 +73,31 @@ void LLAddAfter (LinkedList *list, LLNode *node, LLNode *newNode)
     newNode->next = node->next;
     node->next = newNode;
 }
-void LLRemove(LinkedList *list, LLNode **pnode)
+void LLRemove(LinkedList *list, int value)
 { 
-    LLNode *node = *pnode;
+    if (list == NULL || list->first == NULL) exit(EXIT_FAILURE);
+    list->size--;
+
+    LLNode *node = NULL;
+    if(list->first->number == value) {
+        node = list->first;
+        list->first = list->first->next;
+    }
+    else
+    {
+        LLNode *preElement = list->first;
+        while (preElement->next->number != value)
+        {   
+            preElement = preElement->next;
+        }
+        node = preElement->next;
+        preElement->next = preElement->next->next;
+    }
+    
+    free(node);
+}
+void LLRemoveNode(LinkedList *list, LLNode *node)
+{ 
     if (list == NULL || list->first == NULL || node == NULL) exit(EXIT_FAILURE);
     list->size--;
 
@@ -82,7 +115,6 @@ void LLRemove(LinkedList *list, LLNode **pnode)
     }
     
     free(node);
-    *pnode = NULL;
 }
 void LLRemoveAll(LinkedList *list)
 {
@@ -94,11 +126,11 @@ void LLRemoveAll(LinkedList *list)
     {
         preNode = current;
         current = current->next;
-        LLRemove(list, &preNode);
+        LLRemoveNode(list, preNode);
     }
-    LLRemove(list, &current);
+    LLRemoveNode(list, current);
 }
-void PrintList(LinkedList *list)
+void LLPrint(LinkedList *list)
 {
     if (list == NULL) exit(EXIT_FAILURE);
     
@@ -110,9 +142,9 @@ void PrintList(LinkedList *list)
     }
     printf("NULL\n");
 }
-bool FindLLNode(LinkedList *list, LLNode *node)
+bool LLHasNode(LinkedList *list, LLNode *node)
 {
-    if (list == NULL) exit(EXIT_FAILURE);
+    if (list == NULL || node == NULL) exit(EXIT_FAILURE);
     
     LLNode *current = list->first;
     while (current != NULL)
@@ -121,4 +153,16 @@ bool FindLLNode(LinkedList *list, LLNode *node)
         current = current->next;
     }
     return false;
+}
+LLNode *LLFindNode(LinkedList *list, int value)
+{
+    if (list == NULL) exit(EXIT_FAILURE);
+    
+    LLNode *current = list->first;
+    while (current != NULL)
+    {
+        if(current->number == value) return current;
+        current = current->next;
+    }
+    return NULL;
 }

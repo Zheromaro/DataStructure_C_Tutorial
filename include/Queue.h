@@ -1,9 +1,17 @@
+#ifndef QUEUE_H
+#define QUEUE_H
 
+#include <limits.h>
+#include "MainStruct.h"
 
-typedef struct LLNode LLNode;
-typedef struct Queue Queue;
+#define QUEUE_EMPTY INT_MIN
+
+typedef DLLNode QueueElement;
+typedef DLinkedList Queue;
 
 Queue *NewQueue();
-void enqueue(Queue *q, int newNumber);
-int dequeue(Queue *queue);
+void Enqueue(Queue *q, int newNumber);
+int Dequeue(Queue *q);
 void PrintQueue(Queue *q);
+
+#endif

@@ -1,24 +1,21 @@
-#include <stdbool.h>
+#ifndef LINKED_LIST_H
+#define LINKED_LIST_H
 
-typedef struct LLNode LLNode;
-struct LLNode
-{
-    int number;
-    LLNode *next;
-};
-typedef struct LinkedList LinkedList;
-struct LinkedList
-{
-    LLNode *first;
-    int size;
-};
+#include <stdbool.h>
+#include "MainStruct.h"
+
 
 LinkedList *NewList();
 LLNode *NewLLNode(int value);
-void LLAdd(LinkedList *list, LLNode *newNode);
-void LLAddAfter(LinkedList *list, LLNode *node, LLNode *newNode);
+void LLAdd(LinkedList *list, int value);
+void LLAddNode(LinkedList *list, LLNode *newNode);
 void LLAddBefore (LinkedList *list, LLNode *node, LLNode *newNode);
-void LLRemove(LinkedList *list, LLNode **node);
+void LLAddAfter (LinkedList *list, LLNode *node, LLNode *newNode);
+void LLRemove(LinkedList *list, int value);
+void LLRemoveNode(LinkedList *list, LLNode *node);
 void LLRemoveAll(LinkedList *list);
-void PrintList(LinkedList *list);
-bool FindLLNode(LinkedList *list, LLNode *node);
+void LLPrint(LinkedList *list);
+bool LLHasNode(LinkedList *list, LLNode *node);
+LLNode *LLFindNode(LinkedList *list, int value);
+
+#endif 

@@ -2,72 +2,32 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include "Stack.h"
+#include "LinkedList.h"
 
-struct LLNode
-{
-    int number;
-    LLNode *next;
-};
-
-struct Stack
-{
-    LLNode *first;
-};
-
+#define STACK_EMPTY INT_MIN
 
 Stack *NewStack()
-{
-    Stack *stack = malloc(sizeof(*stack));
-    LLNode *element = malloc(sizeof(*element));
-    if (stack == NULL || element == NULL)
-    {
-        exit(EXIT_FAILURE);
-    }
-    element->number = 0;
-    element->next = NULL;
-    stack->first = element;
-    
-    return stack;
+{   
+    return NewList();
 }
-void stack(Stack *stk, int newNumber)
+void Puch(Stack *stack, int value)
 {
-    LLNode *new = malloc(sizeof(*new));
-    if (stk == NULL || new == NULL)
-    {
-        exit(EXIT_FAILURE);
-    }
-    new->number = newNumber;
-    new->next = stk->first;
-    stk->first = new;
+    LLAdd(stack, value);
 }
-int unstack(Stack *stack)
+int Pop(Stack *stack)
 {
-    if (stack == NULL)
-    {
-        exit(EXIT_FAILURE);
-    }
-    int unstackedNumber = 0;
-    LLNode *unstackedElement = stack->first;
+    if (stack == NULL) exit(EXIT_FAILURE);
 
-    if (stack->first != NULL)
-    {
-        unstackedNumber = unstackedElement->number;
-        stack->first = unstackedElement->next;
-        free(unstackedElement);
-    }
-    return unstackedNumber;
+    if (stack->first == NULL)
+        return STACK_EMPTY;
+    
+    int result = result = stack->first->number;
+    LLRemoveNode(stack, stack->first);
+    
+    return result;
 }
 void PrintStack(Stack *stack)
 {
-    if (stack == NULL)
-    {
-        exit(EXIT_FAILURE);
-    }
-    LLNode *current = stack->first;
-    while (current != NULL)
-    {
-        printf("%d\n", current->number);
-        current = current ->next;
-    }
-    printf("\n");
+    if (stack == NULL) exit(EXIT_FAILURE);
+    LLPrint(stack);
 }

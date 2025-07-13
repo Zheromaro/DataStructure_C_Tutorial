@@ -1,9 +1,17 @@
+#ifndef STACK_H
+#define STACK_H
 
+#include <limits.h>
+#include "MainStruct.h"
 
-typedef struct LLNode LLNode;
-typedef struct Stack Stack;
+#define STACK_EMPTY INT_MIN
+
+typedef LLNode StackElement;
+typedef LinkedList Stack;
 
 Stack *NewStack();
-void stack(Stack *stk, int newNumber);
-int unstack(Stack *stack);
+void Puch(Stack *stack, int value);
+int Pop(Stack *stack);
 void PrintStack(Stack *stack);
+
+#endif 

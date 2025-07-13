@@ -12,11 +12,11 @@ void InitHashTable(Element *table, int size)
         table[i].list = NULL;
     }
 }
-void HTInsert(char name[], int value, Element *table ,int size)
+void HTInsert(char *name, int value, Element *table ,int size)
 {
     table[Hash(name, size)].value = value;
 }
-void HTDelete(char name[], Element *table ,int size)
+void HTDelete(char *name, Element *table ,int size)
 {
     table[Hash(name, size)].value = 0;
 }

@@ -35,14 +35,34 @@ TEST(LinkedList, NewLLNode) {
 TEST(LinkedList, LLAdd) {
     // arrange
     LinkedList *list = NewList();
+
+    // act
+    LLAdd(list, 1);
+    LLAdd(list, 2);
+    LLAdd(list, 3);
+
+    // expect
+    LLNode *node1 = LLFindNode(list, 1);
+    LLNode *node2 = LLFindNode(list, 2);
+    LLNode *node3 = LLFindNode(list, 3);
+    EXPECT_EQ(list->size, 3);
+    EXPECT_EQ(list->first, node3);
+    EXPECT_EQ(node3->next, node2);
+    EXPECT_EQ(node2->next, node1);
+    EXPECT_EQ(node1->next, nullptr);
+}
+
+TEST(LinkedList, LLAddNode) {
+    // arrange
+    LinkedList *list = NewList();
     LLNode *node1 = NewLLNode(1);
     LLNode *node2 = NewLLNode(2);
     LLNode *node3 = NewLLNode(3);
 
     // act
-    LLAdd(list, node1);
-    LLAdd(list, node2);
-    LLAdd(list, node3);
+    LLAddNode(list, node1);
+    LLAddNode(list, node2);
+    LLAddNode(list, node3);
 
     // expect
     EXPECT_EQ(list->size, 3);
@@ -59,8 +79,8 @@ TEST(LinkedList, LLAddBefore) {
     LLNode *node2 = NewLLNode(2);
     LLNode *node3 = NewLLNode(3);
     LLNode *node4 = NewLLNode(4);
-    LLAdd(list, node1);
-    LLAdd(list, node2);
+    LLAddNode(list, node1);
+    LLAddNode(list, node2);
 
     // act
     LLAddBefore(list, node2, node3);
@@ -86,8 +106,8 @@ TEST(LinkedList, LLAddAfter) {
     LLNode *node2 = NewLLNode(2);
     LLNode *node3 = NewLLNode(3);
     LLNode *node4 = NewLLNode(4);
-    LLAdd(list, node1);
-    LLAdd(list, node2);
+    LLAddNode(list, node1);
+    LLAddNode(list, node2);
     
     // act
     LLAddAfter(list, node2, node3);
@@ -113,26 +133,51 @@ TEST(LinkedList, LLRemove) {
     LLNode *node2 = NewLLNode(2);
     LLNode *node3 = NewLLNode(3);
     LLNode *node4 = NewLLNode(4);
-    LLAdd(list, node1);
-    LLAdd(list, node2);
-    LLAdd(list, node3);
-    LLAdd(list, node4);
+    LLAddNode(list, node1);
+    LLAddNode(list, node2);
+    LLAddNode(list, node3);
+    LLAddNode(list, node4);
 
     // act
-    LLRemove(list, &node2);
+    LLRemove(list, 2);
 
     // expect
     EXPECT_EQ(list->size, 3);
     EXPECT_EQ(node3->next, node1);
-    EXPECT_EQ(node2, nullptr);
     
     // act
-    LLRemove(list, &node4);
+    LLRemove(list, 4);
 
     // expect
     EXPECT_EQ(list->size, 2);
     EXPECT_EQ(list->first, node3);
-    EXPECT_EQ(node4, nullptr);
+}
+
+TEST(LinkedList, LLRemoveNode) {
+    // arrange
+    LinkedList *list = NewList();
+    LLNode *node1 = NewLLNode(1);
+    LLNode *node2 = NewLLNode(2);
+    LLNode *node3 = NewLLNode(3);
+    LLNode *node4 = NewLLNode(4);
+    LLAddNode(list, node1);
+    LLAddNode(list, node2);
+    LLAddNode(list, node3);
+    LLAddNode(list, node4);
+
+    // act
+    LLRemoveNode(list, node2);
+
+    // expect
+    EXPECT_EQ(list->size, 3);
+    EXPECT_EQ(node3->next, node1);
+    
+    // act
+    LLRemoveNode(list, node4);
+
+    // expect
+    EXPECT_EQ(list->size, 2);
+    EXPECT_EQ(list->first, node3);
 }
 
 TEST(LinkedList, LLRemoveAll) {
@@ -141,9 +186,9 @@ TEST(LinkedList, LLRemoveAll) {
     LLNode *node1 = NewLLNode(1);
     LLNode *node2 = NewLLNode(2);
     LLNode *node3 = NewLLNode(3);
-    LLAdd(list, node1);
-    LLAdd(list, node2);
-    LLAdd(list, node3);
+    LLAddNode(list, node1);
+    LLAddNode(list, node2);
+    LLAddNode(list, node3);
 
     // act
     LLRemoveAll(list);
@@ -153,7 +198,7 @@ TEST(LinkedList, LLRemoveAll) {
     EXPECT_EQ(list->first, nullptr);
 }
 
-TEST(LinkedList, FindLLNode) {
+TEST(LinkedList, LLHasNode) {
     // arrange
     bool node1IsHere = false;
     bool node2IsHere = false;
@@ -164,19 +209,46 @@ TEST(LinkedList, FindLLNode) {
     LLNode *node2 = NewLLNode(2);
     LLNode *node3 = NewLLNode(3);
     LLNode *node4 = NewLLNode(4);
-    LLAdd(list, node1);
-    LLAdd(list, node2);
-    LLAdd(list, node3);
+    LLAddNode(list, node1);
+    LLAddNode(list, node2);
+    LLAddNode(list, node3);
 
     // act
-    node1IsHere = FindLLNode(list, node1);
-    node2IsHere = FindLLNode(list, node2);
-    node3IsHere = FindLLNode(list, node3);
-    node4IsHere = FindLLNode(list, node4);
+    node1IsHere = LLHasNode(list, node1);
+    node2IsHere = LLHasNode(list, node2);
+    node3IsHere = LLHasNode(list, node3);
+    node4IsHere = LLHasNode(list, node4);
 
     // expect
     EXPECT_TRUE(node1IsHere);
     EXPECT_TRUE(node2IsHere);
     EXPECT_TRUE(node3IsHere);
     EXPECT_FALSE(node4IsHere);
+}
+
+TEST(LinkedList, LLFindNode) {
+    // arrange
+    LinkedList *list = NewList();
+    LLNode *node1IsHere = nullptr;
+    LLNode *node2IsHere = nullptr;
+    LLNode *node3IsHere = nullptr;
+    LLNode *node4IsHere = nullptr;
+    LLNode *node1 = NewLLNode(1);
+    LLNode *node2 = NewLLNode(2);
+    LLNode *node3 = NewLLNode(3);
+    LLAddNode(list, node1);
+    LLAddNode(list, node2);
+    LLAddNode(list, node3);
+
+    // act
+    node1IsHere = LLFindNode(list, 1);
+    node2IsHere = LLFindNode(list, 2);
+    node3IsHere = LLFindNode(list, 3);
+    node4IsHere = LLFindNode(list, 4);
+
+    // expect
+    EXPECT_EQ(node1IsHere, node1);
+    EXPECT_EQ(node2IsHere, node2);
+    EXPECT_EQ(node3IsHere, node3);
+    EXPECT_EQ(node4IsHere, nullptr);
 }
