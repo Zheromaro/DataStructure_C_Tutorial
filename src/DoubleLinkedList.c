@@ -15,7 +15,7 @@ DLinkedList *NewDList()
 }
 DLLNode *NewDLLNode(int value)
 {
-    DLLNode *node = malloc(sizeof(*node));
+    DLLNode *node = malloc(sizeof(DLLNode));
     if (node == NULL) exit(EXIT_FAILURE);
     node->number = value;
     node->next = NULL;

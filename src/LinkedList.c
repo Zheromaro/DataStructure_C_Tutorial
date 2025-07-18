@@ -6,7 +6,7 @@
 
 LinkedList *NewList()
 {
-    LinkedList *list = malloc(sizeof(*list));
+    LinkedList *list = malloc(sizeof(LinkedList));
     if (list == NULL) exit(EXIT_FAILURE);
     list->size = 0;
     list->first = NULL;

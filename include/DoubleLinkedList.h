@@ -18,5 +18,4 @@ void DLLPrint(DLinkedList *list);
 bool DLLHasNode(DLinkedList *list, DLLNode *node);
 DLLNode *DLLFindNode(DLinkedList *list, int value);
 
-// TODO: Add other 3 Tests
 #endif 
