@@ -1,5 +1,5 @@
-#ifndef BINARY_TREE
-#define BINARY_TREE
+#ifndef BINARY_TREE_H
+#define BINARY_TREE_H
 
 
 typedef struct BTreeNode BTreeNode;
