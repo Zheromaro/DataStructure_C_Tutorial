@@ -3,63 +3,89 @@
 
 extern "C" {
 #include "Queue.h"
+#include "sharedStruct/DLLStructImp.h"
 }
+
+void freeIntQueue(void *value)
+{
+
+}
+void printIntQueue(void *value)
+{
+    printf("%d", *(int*)value);
+}
+bool compareIntQueue(void *a, void *b)
+{
+    return *((int*)a) == *((int*)b);
+}
+
+CallbackObj callObjQueue = {freeIntQueue, printIntQueue, compareIntQueue};
+
 
 TEST(Queue, NewQueue) {
     // arrange
     Queue *queue = NULL;
 
     // act
-    queue = NewQueue();
+    queue = NewQueue(sizeof(int), callObjQueue);
 
     // expect
     ASSERT_NE(queue, nullptr);
-    EXPECT_EQ(queue->first, nullptr);
+    EXPECT_EQ(queue->head, nullptr);
+    EXPECT_EQ(queue->length, 0);
+    EXPECT_EQ(queue->data_size, sizeof(int));
+    EXPECT_EQ(queue->callObj.callbackFree, freeIntQueue);
+    EXPECT_EQ(queue->callObj.callbackPrint, printIntQueue);
+    EXPECT_EQ(queue->callObj.callbackCompare, compareIntQueue);
 }
 
 TEST(Queue, Enqueue) {
     // arrange
-    Queue *queue = NULL;
-    queue = NewQueue();
+    Queue *queue = nullptr;
+    queue = NewQueue(sizeof(int), callObjQueue);
+    int values[] = {1, 2};
 
     // act
-    Enqueue(queue, 1);
+    Enqueue(queue, values);
 
     // expect
-    EXPECT_EQ(queue->last->number, 1);
+    int *value = (int*)queue->tail->data;
+    EXPECT_EQ(*value, 1);
     
     // act
-    Enqueue(queue, 2);
+    Enqueue(queue, values+1);
 
     // expect
-    EXPECT_EQ(queue->last->number, 1);
+    value = (int*)queue->tail->data;
+    EXPECT_EQ(*value, 1);
 }
 
 TEST(Queue, Dequeue) {
     // arrange
-    int result1 = 0;
-    int result2 = 0;
-    Queue *queue1 = NULL;
-    Queue *queue2 = NULL;
-    queue1 = NewQueue();
-    queue2 = NewQueue();
-    Enqueue(queue1, 1);
-    Enqueue(queue1, 5);
-    Enqueue(queue1, 17);
-    Enqueue(queue1, 2);
-    Enqueue(queue1, 4);
+    int *result1 = 0;
+    int *result2 = 0;
+    Queue *queue1 = nullptr;
+    Queue *queue2 = nullptr;
+    queue1 = NewQueue(sizeof(int), callObjQueue);
+    queue2 = NewQueue(sizeof(int), callObjQueue);
+    int values[] = {1, 5, 17, 2, 4};
+    Enqueue(queue1, values);
+    Enqueue(queue1, values+1);
+    Enqueue(queue1, values+2);
+    Enqueue(queue1, values+3);
+    Enqueue(queue1, values+4);
 
     // act
-    result1 = Dequeue(queue1);
-    result2 = Dequeue(queue2);
+    result1 = (int*)Dequeue(queue1);
+    result2 = (int*)Dequeue(queue2);
 
     // expect
-    EXPECT_EQ(result1, 1);
-    EXPECT_EQ(result2, QUEUE_EMPTY);
+    EXPECT_EQ(*result1, 1);
+    EXPECT_EQ(result2, nullptr);
     
     // act
-    result1 = Dequeue(queue1);
+    result1 = (int*)Dequeue(queue1);
 
     // expect
-    EXPECT_EQ(result1, 5);
+    EXPECT_EQ(*result1, 5);
 }

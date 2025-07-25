@@ -2,21 +2,20 @@
 #define HASH_TABLE_H
 
 #include <stdbool.h>
-#include "LinkedList.h"
+#include <stdint.h>
+#include <string.h>
+#include <stdlib.h>
+#include "sharedStruct/LLStruct.h"
 
-typedef struct Element Element;
-struct Element
-{
-    int value;
-    LinkedList *list;
-};
+typedef int (HashFunction)(const char*, int);
+typedef struct HashTabel HashTabel;
 
 
-void InitHashTable(Element *table, int size);
-void HTInsert(char *name, int value ,Element *table ,int size);
-void HTDelete(char *name, Element *table ,int size);
-Element *HTFind(char *name, Element *table ,int size);
-void PrintTable(Element *table, int size);
-unsigned int Hash(char *str, int size);
+HashTabel *NewHT(uint32_t size, HashFunction *hf);
+void FreeHT(HashTabel *ht);
+bool HTInsert(HashTabel *ht, const char *key, void *value);
+void HTDelete(HashTabel *ht, const char *key);
+bool HTHas(HashTabel *ht, const char *key);
+void HTPrint(HashTabel *ht);
 
 #endif 

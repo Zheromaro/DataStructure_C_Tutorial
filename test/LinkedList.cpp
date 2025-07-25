@@ -3,25 +3,8 @@
 
 extern "C" {
 #include "LinkedList.h"
+#include "sharedStruct/LLStructImp.h"
 }
-
-typedef void(*Callback)(void *);
-typedef bool(*CallbackCompare)(void *a, void *b);
-
-typedef struct LLNode
-{
-    void *data;
-    LLNode *next;
-} LLNode;
-typedef struct LinkedList
-{
-    LLNode *head;
-    int length;
-	int data_size;
-	Callback callbackFree;
-	Callback callbackPrint;
-	CallbackCompare callbackCompare;
-} LinkedList;
 
 void freeInt(void *value)
 {
@@ -36,27 +19,28 @@ bool compareInt(void *a, void *b)
     return *((int*)a) == *((int*)b);
 }
 
+CallbackObj callObj = {freeInt, printInt, compareInt};
 
 TEST(LinkedList, NewLL) {
     // arrange
     LinkedList *list = NULL;
 
     // act
-    list = NewLL(sizeof(int), freeInt, printInt, compareInt);
+    list = NewLL(sizeof(int), callObj);
 
     // expect
     ASSERT_NE(list, nullptr);
     EXPECT_EQ(list->head, nullptr);
     EXPECT_EQ(list->length, 0);
     EXPECT_EQ(list->data_size, sizeof(int));
-    EXPECT_EQ(list->callbackFree, freeInt);
-    EXPECT_EQ(list->callbackPrint, printInt);
-    EXPECT_EQ(list->callbackCompare, compareInt);
+    EXPECT_EQ(list->callObj.callbackFree, freeInt);
+    EXPECT_EQ(list->callObj.callbackPrint, printInt);
+    EXPECT_EQ(list->callObj.callbackCompare, compareInt);
 }
 
 TEST(LinkedList, FreeLL) {
     // arrange
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, nullptr);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     // act
     FreeLL(&list);
@@ -67,7 +51,7 @@ TEST(LinkedList, FreeLL) {
 
 TEST(LinkedList, NewLLNode) {
     // arrange
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, nullptr);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     LLNode *node = NULL;
     int value[] = {1};
@@ -83,7 +67,7 @@ TEST(LinkedList, NewLLNode) {
 
 TEST(LinkedList, LLAdd) {
     // arrange
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, nullptr);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     int values[] = {1, 2, 3};
 
@@ -107,7 +91,7 @@ TEST(LinkedList, LLAdd) {
 
 TEST(LinkedList, LLAddNode) {
     // arrange
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, nullptr);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     int values[] = {1, 2, 3};
     LLNode *node1 = NewLLNode(list, values);
@@ -129,7 +113,7 @@ TEST(LinkedList, LLAddNode) {
 
 TEST(LinkedList, LLAddBefore) {
     // arrange
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, nullptr);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     int values[] = {1, 2, 3, 4};
     LLNode *node1 = NewLLNode(list, values);
@@ -158,7 +142,7 @@ TEST(LinkedList, LLAddBefore) {
 
 TEST(LinkedList, LLAddAfter) {
     // arrange
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, nullptr);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     int values[] = {1, 2, 3, 4};
     LLNode *node1 = NewLLNode(list, values);
@@ -187,7 +171,7 @@ TEST(LinkedList, LLAddAfter) {
 
 TEST(LinkedList, LLRemove) {
     // arrange
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, nullptr);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     int values[] = {1, 2, 3, 4};
     LLNode *node1 = NewLLNode(list, values);
@@ -215,7 +199,7 @@ TEST(LinkedList, LLRemove) {
 
 TEST(LinkedList, LLRemoveNode) {
     // arrange
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, nullptr);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     int values[] = {1, 2, 3, 4};
     LLNode *node1 = NewLLNode(list, values);
@@ -244,7 +228,7 @@ TEST(LinkedList, LLRemoveNode) {
 
 TEST(LinkedList, LLRemoveAll) {
     // arrange
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, nullptr);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     int values[] = {1, 2, 3};
     LLNode *node1 = NewLLNode(list, values);
@@ -268,7 +252,7 @@ TEST(LinkedList, LLHas) {
     bool node2IsHere = false;
     bool node3IsHere = false;
     bool node4IsHere = false;
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, compareInt);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     int values[] = {1, 2, 3, 4};
     LLNode *node1 = NewLLNode(list, values);
@@ -298,7 +282,7 @@ TEST(LinkedList, LLHasNode) {
     bool node2IsHere = false;
     bool node3IsHere = false;
     bool node4IsHere = false;
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, compareInt);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     int values[] = {1, 2, 3, 4};
     LLNode *node1 = NewLLNode(list, values);
@@ -324,7 +308,7 @@ TEST(LinkedList, LLHasNode) {
 
 TEST(LinkedList, LLFindNode) {
     // arrange
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, compareInt);
+    LinkedList *list = NewLL(sizeof(int), callObj);
 
     LLNode *node1IsHere = nullptr;
     LLNode *node2IsHere = nullptr;
@@ -353,7 +337,7 @@ TEST(LinkedList, LLFindNode) {
 
 TEST(LinkedList, DLLGetSize) {
     // arrange
-    LinkedList *list = NewLL(sizeof(int), nullptr, nullptr, nullptr);
+    LinkedList *list = NewLL(sizeof(int), callObj);
     int size = 0;
     int values[] = {1, 2, 3, 4}; 
     LLNode *node1 = NewLLNode(list, values);

@@ -1,33 +1,37 @@
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <assert.h>
 #include "Stack.h"
 #include "LinkedList.h"
+#include "sharedStruct/LLStructImp.h"
 
-#define STACK_EMPTY INT_MIN
-
-Stack *NewStack()
+Stack *NewStack(int dataSize, CallbackObj callObj)
 {   
-    return NewList();
+    assert(dataSize > 0);
+    return NewLL(dataSize, callObj);
 }
-void Puch(Stack *stack, int value)
+void Puch(Stack *stack, void *value)
 {
+    assert(stack != NULL);
+    assert(value != NULL);
+
     LLAdd(stack, value);
 }
-int Pop(Stack *stack)
+void *Pop(Stack *stack)
 {
-    if (stack == NULL) exit(EXIT_FAILURE);
+    assert(stack != NULL);
 
-    if (stack->first == NULL)
-        return STACK_EMPTY;
+    if (stack->head == NULL)
+        return NULL;
     
-    int result = result = stack->first->number;
-    LLRemoveNode(stack, stack->first);
+    void *result = stack->head->data;
+    LLRemoveNode(stack, stack->head);
     
     return result;
 }
 void PrintStack(Stack *stack)
 {
-    if (stack == NULL) exit(EXIT_FAILURE);
+    assert(stack != NULL);
     LLPrint(stack);
 }

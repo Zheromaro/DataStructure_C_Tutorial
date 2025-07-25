@@ -2,14 +2,11 @@
 #define DOUBLE_LINKED_LIST_H
 
 #include <stdbool.h>
+#include "CallbackObj.h"
+#include "sharedStruct/DLLStruct.h"
 
-typedef void(*Callback)(void *);
-typedef bool(*CallbackCompare)(void *a, void *b);
 
-typedef struct DLLNode DLLNode;
-typedef struct DLinkedList DLinkedList;
-
-DLinkedList *NewDLL(int dataSize, Callback free_callback, Callback print_callback, CallbackCompare compare_callback);
+DLinkedList *NewDLL(int dataSize, CallbackObj callObj);
 void FreeDLL(DLinkedList **list);
 DLLNode *NewDLLNode(DLinkedList *list, void *data); 
 void DLLAdd(DLinkedList *list, void *data);

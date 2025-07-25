@@ -1,35 +1,40 @@
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <assert.h>
 #include "Queue.h"
 #include "DoubleLinkedList.h"
+#include "sharedStruct/DLLStructImp.h"
 
 
-Queue *NewQueue(){
-    return NewDList();
+Queue *NewQueue(int dataSize, CallbackObj callObj){
+    assert(dataSize > 0);
+    return NewDLL(dataSize, callObj);
 }
 
-void Enqueue(Queue *q, int value)
+void Enqueue(Queue *q, void *value)
 {
-    if (q == NULL) exit(EXIT_FAILURE);
+    assert(q != NULL);
+    assert(value != NULL);
 
     DLLAdd(q, value);
 }
 
-int Dequeue(Queue *q)
+void *Dequeue(Queue *q)
 {
-    if (q == NULL) exit(EXIT_FAILURE);
+    assert(q != NULL);
 
-    if (q->first == NULL)
-        return QUEUE_EMPTY;
+    if (q->head == NULL)
+        return NULL;
 
-    int dequeuedNumber = q->last->number;
-    DLLRemoveNode(q, q->last);
+    void *dequeuedData = q->tail->data;
+    DLLRemoveNode(q, q->tail);
     
-    return dequeuedNumber;
+    return dequeuedData;
 }
 
 void PrintQueue(Queue *q)
 {
-    PrintQueue(q);
+    assert(q != NULL);
+    DLLPrint(q);
 }

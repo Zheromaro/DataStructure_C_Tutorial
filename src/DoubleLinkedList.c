@@ -3,34 +3,15 @@
 #include <stdlib.h>
 #include <assert.h>
 #include "DoubleLinkedList.h"
+#include "sharedStruct/DLLStructImp.h"
 
 
-typedef struct DLLNode
-{
-    void *data;
-    DLLNode *next;
-    DLLNode *previous;
-} DLLNode;
-typedef struct DLinkedList
-{
-    DLLNode *head;
-    DLLNode *tail;
-    int length;
-	int data_size;
-	Callback callbackFree;
-	Callback callbackPrint;
-	CallbackCompare callbackCompare;
-} DLinkedList;
-
-void FreeDLLNodeData(Callback freeCallback, void *data);
-void PrintDLLNodeData(Callback printCallback, void *data);
+void FreeDLLNodeData(CallbackFree freeCallback, void *data);
+void PrintDLLNodeData(CallbackPrint printCallback, void *data);
 bool CompareDLLNodeData(CallbackCompare compareCallback, void *data1, void *data2);
 
 
-DLinkedList *NewDLL(int dataSize, 
-                    Callback free_callback, 
-                    Callback print_callback, 
-                    CallbackCompare compare_callback)
+DLinkedList *NewDLL(int dataSize, CallbackObj callObj)
 {
     assert(dataSize > 0);	
     DLinkedList *list = malloc(sizeof(DLinkedList));
@@ -40,13 +21,14 @@ DLinkedList *NewDLL(int dataSize,
 	list->head = NULL;
 	list->tail = NULL;
 	list->data_size = dataSize;
-	list->callbackFree = free_callback;
-	list->callbackPrint = print_callback;
-	list->callbackCompare = compare_callback;
+	list->callObj.callbackFree = callObj.callbackFree;
+	list->callObj.callbackPrint = callObj.callbackPrint;
+	list->callObj.callbackCompare =  callObj.callbackCompare;
     
     return list;
 }
 void FreeDLL(DLinkedList **list){
+	assert(list != NULL);
 	assert(*list != NULL);
     
 	DLLRemoveAll(*list);
@@ -55,10 +37,13 @@ void FreeDLL(DLinkedList **list){
 }
 DLLNode *NewDLLNode(DLinkedList *list, void *data)
 {
+    assert(list != NULL);
+	assert(data != NULL);
+
     DLLNode *result = calloc(sizeof(DLLNode), 1);
-	assert(result != NULL);
+	if (result == NULL) exit(EXIT_FAILURE);
 	result->data = malloc(list->data_size);
-	assert(result->data != NULL);
+	if (result->data == NULL) exit(EXIT_FAILURE);
     
     result->data = data;
     result->next = NULL;
@@ -68,8 +53,11 @@ DLLNode *NewDLLNode(DLinkedList *list, void *data)
 }
 void DLLAdd(DLinkedList *list, void *data)
 {
+    assert(list != NULL);
+	assert(data != NULL);
+
     DLLNode *newNode = NewDLLNode(list, data);
-    if (list == NULL || newNode == NULL) exit(EXIT_FAILURE);
+    if (newNode == NULL) exit(EXIT_FAILURE);
 
     list->length++;
 
@@ -82,7 +70,8 @@ void DLLAdd(DLinkedList *list, void *data)
 }
 void DLLAddNode(DLinkedList *list, DLLNode *newNode)
 {
-    if (list == NULL || newNode == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+	assert(newNode != NULL);
 
     list->length++;
 
@@ -95,7 +84,11 @@ void DLLAddNode(DLinkedList *list, DLLNode *newNode)
 }
 void DLLAddBefore (DLinkedList *list, DLLNode *node, DLLNode *newNode)
 {
-    if (list == NULL || list->head == NULL || newNode == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+	assert(node != NULL);
+	assert(newNode != NULL);
+    
+    if (list->head == NULL) return;
 
     list->length++;
 
@@ -109,7 +102,11 @@ void DLLAddBefore (DLinkedList *list, DLLNode *node, DLLNode *newNode)
 }
 void DLLAddAfter(DLinkedList *list, DLLNode *node, DLLNode *newNode)
 {
-    if (list == NULL || list->head == NULL || newNode == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+	assert(node != NULL);
+	assert(newNode != NULL);
+
+    if (list->head == NULL) return;
 
     list->length++;
 
@@ -123,7 +120,11 @@ void DLLAddAfter(DLinkedList *list, DLLNode *node, DLLNode *newNode)
 }
 void DLLRemove(DLinkedList *list, void *data)
 {
-    if (list == NULL || list->head == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+	assert(data != NULL);
+
+    if (list->head == NULL) return;
+
     list->length--;
 
     // Removing
@@ -161,13 +162,17 @@ void DLLRemove(DLinkedList *list, void *data)
     
     if (node != NULL)
     {
-        FreeDLLNodeData(list->callbackFree, node->data);
+        FreeDLLNodeData(list->callObj.callbackFree, node->data);
         free(node);
     }
 }
 void DLLRemoveNode(DLinkedList *list, DLLNode *node)
 {
-    if (list == NULL || list->head == NULL || node == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+	assert(node != NULL);
+
+    if (list->head == NULL) return;
+
     list->length--;
 
     // Removing
@@ -195,13 +200,14 @@ void DLLRemoveNode(DLinkedList *list, DLLNode *node)
     
     if (node != NULL)
     {
-        FreeDLLNodeData(list->callbackFree, node->data);
+        FreeDLLNodeData(list->callObj.callbackFree, node->data);
         free(node);
     }
 }
 void DLLRemoveAll(DLinkedList *list)
 {
-    if (list == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+    
     if (list->head == NULL) return;
 
     DLLNode *current = list->head;
@@ -214,7 +220,7 @@ void DLLRemoveAll(DLinkedList *list)
 }
 void DLLPrint(DLinkedList *list)
 {
-    if (list == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
     
     DLLNode *current = list->head;
 
@@ -222,7 +228,7 @@ void DLLPrint(DLinkedList *list)
     while (current != NULL)
     {
         printf("(");
-        PrintDLLNodeData(list->callbackPrint, current->data);
+        PrintDLLNodeData(list->callObj.callbackPrint, current->data);
         printf(")");
         if (current->next != NULL) printf(" <-> ");
         current = current->next;
@@ -231,19 +237,21 @@ void DLLPrint(DLinkedList *list)
 }
 bool DLLHas(DLinkedList *list, void *data)
 {
-    if (list == NULL || data == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+	assert(data != NULL);
     
     DLLNode *current = list->head;
     while (current != NULL)
     {
-        if(CompareDLLNodeData(list->callbackCompare, current->data, data) == true) return true;
+        if(CompareDLLNodeData(list->callObj.callbackCompare, current->data, data) == true) return true;
         current = current->next;
     }
     return false;
 }
 bool DLLHasNode(DLinkedList *list, DLLNode *node)
 {
-    if (list == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+	assert(node != NULL);
     
     DLLNode *current = list->head;
     while (current != NULL)
@@ -255,7 +263,8 @@ bool DLLHasNode(DLinkedList *list, DLLNode *node)
 }
 DLLNode *DLLFindNode(DLinkedList *list, void *data)
 {
-    if (list == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+	assert(data != NULL);
     
     DLLNode *current = list->head;
     while (current != NULL)
@@ -267,15 +276,17 @@ DLLNode *DLLFindNode(DLinkedList *list, void *data)
 }
 int DLLGetSize(DLinkedList *list)
 {
+    assert(list != NULL);
+    
     return list->length;
 }
 
 // private
-void FreeDLLNodeData(Callback freeCallback, void *data) {
+void FreeDLLNodeData(CallbackFree freeCallback, void *data) {
 	if (freeCallback != NULL)
 		freeCallback(data);
 }
-void PrintDLLNodeData(Callback printCallback, void *data)
+void PrintDLLNodeData(CallbackPrint printCallback, void *data)
 {
     if (printCallback != NULL)
 		printCallback(data);

@@ -1,45 +1,133 @@
 #include <stdio.h>
 #include <stddef.h>
-#include <stdlib.h>
+#include <assert.h>
+#include "LinkedList.h"
+#include "sharedStruct/LLStructImp.h"
 #include "HashTabel.h"
 
 
-void InitHashTable(Element *table, int size)
+typedef struct Entry
 {
-    for (int i = 0; i < size; i++)
+    char *key;
+    size_t keylength;
+    LinkedList *list;
+} Entry;
+typedef struct HashTabel
+{
+    unsigned int size;
+    HashFunction *hash;
+    Entry **elements;
+} HashTabel;
+
+unsigned int Hash(const char *key, int size);
+unsigned int GetHashIndex(HashTabel *ht, const char *key);
+
+
+HashTabel *NewHT(unsigned int size, HashFunction *hf)
+{
+    HashTabel *ht = malloc(sizeof(HashTabel));
+    ht->size = size;
+    ht->hash = hf;
+    // note : calloc zeros out the memory
+    ht->elements = calloc(sizeof(Entry*), ht->size);
+    
+    // make this work also :p
+    //LinkedList *list = NULL;
+    //for (int i = 0; i < ht->size; i++)
+    //{
+    //    list = ht->elements[i]->list;
+    //    if (list != NULL)
+    //        NewLL(list);
+    //        
+    //}
+    return ht;
+}
+void FreeHT(HashTabel *ht)
+{
+    assert(ht != NULL);
+
+    LinkedList *list = NULL;
+    for (int i = 0; i < ht->size; i++)
     {
-        table[i].value = 0;
-        table[i].list = NULL;
+        list = ht->elements[i]->list;
+        if (list != NULL)
+            FreeLL(&list);
     }
+    
+    free(ht->elements);
+    free(ht);
 }
-void HTInsert(char *name, int value, Element *table ,int size)
+bool HTInsert(HashTabel *ht, const char *key, void *value)
 {
-    table[Hash(name, size)].value = value;
+    assert(ht != NULL);
+
+    if (key == NULL || value == NULL) return false;
+    size_t index = GetHashIndex(ht, key); 
+    
+    if (HTHas(ht, key) != false) return false;
+
+    // creat new entry & insert
+    Entry *e = malloc(sizeof(Entry));
+    LLAdd(e->list, value);
+    e->key = malloc(strlen(key)+1);
+    strcpy(e->key, key);
+
+    return true;
 }
-void HTDelete(char *name, Element *table ,int size)
+void HTDelete(HashTabel *ht, const char *key)
 {
-    table[Hash(name, size)].value = 0;
+    assert(ht != NULL);
+
+    if (key == NULL) return false;
+    size_t index = GetHashIndex(ht, key); 
+
+    LinkedList *list = ht->elements[index]->list;
+    // TODO : make this work :p 
+    LLRemove(list, ht->elements[index]);
 }
-Element *HTFind(char *name, Element *table, int size)
+bool HTHas(HashTabel *ht, const char *key)
 {
-    return &table[Hash(name, size)];
+    assert(ht != NULL);
+
+    if (key == NULL) return false;
+    size_t index = GetHashIndex(ht, key); 
+
+    LinkedList *list = ht->elements[index]->list;
+    // TODO : make this work :p 
+    return LLHas(list, ht->elements[index]);
 }
-unsigned int Hash(char *str, int size)
+void HTPrint(HashTabel *ht)
 {
+    assert(ht != NULL);
+
+    printf("Start Table\n");
+    for (int i = 0; i < ht->size; i++)
+    {
+        printf("\t%i\t", i);
+        LLPrint(ht->elements[i]->list);
+    }
+    printf("End Table\n");
+}
+
+// private
+unsigned int Hash(const char *key, int size){
     unsigned long hash = 5381;
     int c;
 
-    while (c = *str++)
+    while (c = *key++)
         hash = ((hash << 5) + hash) + c; /* hash * 33 + c */
 
     return hash % size;
 }
-void PrintTable(Element *table, int size)
+unsigned int GetHashIndex(HashTabel *ht, const char *key)
 {
-    printf("Start\n");
-    for (int i = 0; i < size; i++)
+    if (ht->hash == NULL)
     {
-        printf("\t%i\t%d\n", i, table[i].value);
+        Hash(key, ht->size);
     }
-    printf("End\n");
+    else
+    {
+        ht->hash(key, ht->size);
+    }
+    
 }

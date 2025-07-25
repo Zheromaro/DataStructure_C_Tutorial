@@ -2,16 +2,16 @@
 #define QUEUE_H
 
 #include <limits.h>
-#include "MainStruct.h"
-
-#define QUEUE_EMPTY INT_MIN
+#include "CallbackObj.h"
+#include "sharedStruct/DLLStruct.h"
 
 typedef DLLNode QueueElement;
 typedef DLinkedList Queue;
 
-Queue *NewQueue();
-void Enqueue(Queue *q, int newNumber);
-int Dequeue(Queue *q);
+
+Queue *NewQueue(int dataSize, CallbackObj callObj);
+void Enqueue(Queue *q, void *value);
+void *Dequeue(Queue *q);
 void PrintQueue(Queue *q);
 
 #endif

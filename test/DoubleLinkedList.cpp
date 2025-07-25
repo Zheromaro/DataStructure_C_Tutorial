@@ -3,24 +3,8 @@
 
 extern "C" {
 #include "DoubleLinkedList.h"
+#include "sharedStruct/DLLStructImp.h"
 }
-
-typedef struct DLLNode
-{
-    void *data;
-    DLLNode *next;
-    DLLNode *previous;
-} DLLNode;
-typedef struct DLinkedList
-{
-    DLLNode *head;
-    DLLNode *tail;
-    int length;
-	int data_size;
-	Callback callbackFree;
-	Callback callbackPrint;
-	CallbackCompare callbackCompare;
-} DLinkedList;
 
 void freeIntDLL(void *value)
 {
@@ -35,27 +19,29 @@ bool compareIntDLL(void *a, void *b)
     return *(int*)a == *(int*)b;
 }
 
+CallbackObj callObjDLL = {freeIntDLL, printIntDLL, compareIntDLL};
+
 
 TEST(DoubleLinkedList, NewDLL) {
     // arrange
     DLinkedList *list = NULL;
 
     // act
-    list = NewDLL(sizeof(int), freeIntDLL, printIntDLL, compareIntDLL);
+    list = NewDLL(sizeof(int), callObjDLL);
 
     // expect
     ASSERT_NE(list, nullptr);
     EXPECT_EQ(list->head, nullptr);
     EXPECT_EQ(list->tail, nullptr);
     EXPECT_EQ(list->length, 0);
-    EXPECT_EQ(list->callbackFree, freeIntDLL);
-    EXPECT_EQ(list->callbackPrint, printIntDLL);
-    EXPECT_EQ(list->callbackCompare, compareIntDLL);
+    EXPECT_EQ(list->callObj.callbackFree, freeIntDLL);
+    EXPECT_EQ(list->callObj.callbackPrint, printIntDLL);
+    EXPECT_EQ(list->callObj.callbackCompare, compareIntDLL);
 }
 
 TEST(DoubleLinkedList, FreeDLL) {
     // arrange
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
 
     // act
     FreeDLL(&list);
@@ -66,7 +52,7 @@ TEST(DoubleLinkedList, FreeDLL) {
 
 TEST(DoubleLinkedList, NewDLLNode) {
     // arrange
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     DLLNode *node = NULL;
     int value[] = {1};
 
@@ -82,7 +68,7 @@ TEST(DoubleLinkedList, NewDLLNode) {
 
 TEST(DoubleLinkedList, DLLAdd) {
     // arrange
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     int values[] = {1, 2, 3}; 
     // act
     DLLAdd(list, values);
@@ -106,7 +92,7 @@ TEST(DoubleLinkedList, DLLAdd) {
 
 TEST(DoubleLinkedList, DLLAddNode) {
     // arrange
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     int values[] = {1, 2, 3}; 
     DLLNode *node1 = NewDLLNode(list, values);
     DLLNode *node2 = NewDLLNode(list, values+1);
@@ -131,7 +117,7 @@ TEST(DoubleLinkedList, DLLAddNode) {
 
 TEST(DoubleLinkedList, DLLAddBefore) {
     // arrange
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     int values[] = {1, 2, 3, 4}; 
     DLLNode *node1 = NewDLLNode(list, values);
     DLLNode *node2 = NewDLLNode(list, values+1);
@@ -166,7 +152,7 @@ TEST(DoubleLinkedList, DLLAddBefore) {
 
 TEST(DoubleLinkedList, DLLAddAfter) {
     // arrange
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     int values[] = {1, 2, 3, 4}; 
     DLLNode *node1 = NewDLLNode(list, values);
     DLLNode *node2 = NewDLLNode(list, values+1);
@@ -201,7 +187,7 @@ TEST(DoubleLinkedList, DLLAddAfter) {
 
 TEST(DoubleLinkedList, DLLRemove) {
     // arrange
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     int values[] = {1, 2, 3, 4, 5}; 
     DLLNode *node1 = NewDLLNode(list, values);
     DLLNode *node2 = NewDLLNode(list, values+1);
@@ -241,7 +227,7 @@ TEST(DoubleLinkedList, DLLRemove) {
 
 TEST(DoubleLinkedList, DLLRemoveNode) {
     // arrange
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     int values[] = {1, 2, 3, 4, 5}; 
     DLLNode *node1 = NewDLLNode(list, values);
     DLLNode *node2 = NewDLLNode(list, values+1);
@@ -281,7 +267,7 @@ TEST(DoubleLinkedList, DLLRemoveNode) {
 
 TEST(DoubleLinkedList, DLLRemoveAll) {
     // arrange
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     int values[] = {1, 2, 3}; 
     DLLNode *node1 = NewDLLNode(list, values);
     DLLNode *node2 = NewDLLNode(list, values+1);
@@ -305,7 +291,7 @@ TEST(DoubleLinkedList, DLLHas) {
     bool node2IsHere = false;
     bool node3IsHere = false;
     bool node4IsHere = false;
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     
     int values[] = {1, 2, 3, 4}; 
     DLLNode *node1 = NewDLLNode(list, values);
@@ -335,7 +321,7 @@ TEST(DoubleLinkedList, DLLHasNode) {
     bool node2IsHere = false;
     bool node3IsHere = false;
     bool node4IsHere = false;
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     int values[] = {1, 2, 3, 4}; 
     DLLNode *node1 = NewDLLNode(list, values);
     DLLNode *node2 = NewDLLNode(list, values+1);
@@ -360,7 +346,7 @@ TEST(DoubleLinkedList, DLLHasNode) {
 
 TEST(DoubleLinkedList, DLLFindNode) {
     // arrange
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     int values[] = {1, 2, 3, 4}; 
     DLLNode *node1Found = NewDLLNode(list, values);
     DLLNode *node2Found = NewDLLNode(list, values+1);
@@ -385,7 +371,7 @@ TEST(DoubleLinkedList, DLLFindNode) {
 
 TEST(DoubleLinkedList, DLLGetSize) {
     // arrange
-    DLinkedList *list = NewDLL(sizeof(int), nullptr, nullptr, nullptr);
+    DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
     int size = 0;
     int values[] = {1, 2, 3, 4}; 
     DLLNode *node1 = NewDLLNode(list, values);

@@ -1,35 +1,17 @@
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
-#include <string.h>
 #include <assert.h>
 #include "LinkedList.h"
+#include "sharedStruct/LLStructImp.h"
 
 
-typedef struct LLNode
-{
-    void *data;
-    LLNode *next;
-} LLNode;
-typedef struct LinkedList
-{
-    LLNode *head;
-    int length;
-	int data_size;
-	Callback callbackFree;
-	Callback callbackPrint;
-	CallbackCompare callbackCompare;
-} LinkedList;
-
-void FreeLLNodeData(Callback freeCallback, void *data);
-void PrintLLNodeData(Callback printCallback, void *data);
+void FreeLLNodeData(CallbackFree freeCallback, void *data);
+void PrintLLNodeData(CallbackPrint printCallback, void *data);
 bool CompareLLNodeData(CallbackCompare compareCallback, void *data1, void *data2);
 
 
-LinkedList *NewLL(int dataSize, 
-                    Callback free_callback, 
-                    Callback print_callback, 
-                    CallbackCompare compare_callback)
+LinkedList *NewLL(int dataSize, CallbackObj callObj)
 {
     assert(dataSize > 0);	
 	LinkedList *list = malloc(sizeof(LinkedList));
@@ -38,9 +20,9 @@ LinkedList *NewLL(int dataSize,
 	list->length = 0;
 	list->head = NULL;
 	list->data_size = dataSize;
-	list->callbackFree = free_callback;
-	list->callbackPrint = print_callback;
-	list->callbackCompare = compare_callback;
+	list->callObj.callbackFree = callObj.callbackFree;
+	list->callObj.callbackPrint = callObj.callbackPrint;
+	list->callObj.callbackCompare = callObj.callbackCompare;
 
 	return list;
 }
@@ -53,10 +35,11 @@ void FreeLL(LinkedList **list){
 }
 LLNode *NewLLNode(LinkedList *list, void *data)
 {
+	assert(list != NULL);
     LLNode *result = calloc(sizeof(LLNode), 1);
-	assert(result != NULL);
+	if (result == NULL) exit(EXIT_FAILURE);
 	result->data = malloc(list->data_size);
-	assert(result->data != NULL);
+	if (result->data == NULL) exit(EXIT_FAILURE);
 
 	result->data = data;
     result->next = NULL;
@@ -65,10 +48,11 @@ LLNode *NewLLNode(LinkedList *list, void *data)
 }
 void LLAdd(LinkedList *list, void *data)
 {
-    LLNode *newNode = NewLLNode(list, data);
-	assert(newNode != NULL);
-    assert(list != NULL);
+	assert(list != NULL);
 	assert(data != NULL);
+
+    LLNode *newNode = NewLLNode(list, data);
+	if (newNode == NULL) exit(EXIT_FAILURE);
 
     list->length++;
 
@@ -78,7 +62,8 @@ void LLAdd(LinkedList *list, void *data)
 }
 void LLAddNode(LinkedList *list, LLNode *newNode)
 {
-    if (list == NULL || newNode == NULL) exit(EXIT_FAILURE);
+	assert(list != NULL);
+	assert(newNode != NULL);
 
     list->length++;
 
@@ -88,7 +73,9 @@ void LLAddNode(LinkedList *list, LLNode *newNode)
 }
 void LLAddBefore (LinkedList *list, LLNode *node, LLNode *newNode)
 {
-    if (list == NULL || list->head == NULL || newNode == NULL) exit(EXIT_FAILURE);
+	assert(list != NULL); 
+	assert(newNode != NULL);
+	assert(node != NULL);
 
     list->length++;
 
@@ -109,7 +96,9 @@ void LLAddBefore (LinkedList *list, LLNode *node, LLNode *newNode)
 }
 void LLAddAfter (LinkedList *list, LLNode *node, LLNode *newNode)
 {
-    if (list == NULL || list->head == NULL || newNode == NULL) exit(EXIT_FAILURE);
+	assert(list != NULL); 
+	assert(newNode != NULL);
+	assert(node != NULL);
 
     list->length++;
 
@@ -120,9 +109,11 @@ void LLAddAfter (LinkedList *list, LLNode *node, LLNode *newNode)
 void LLRemove(LinkedList *list, void *data)
 { 
     assert(list != NULL);
-    assert(list->head != NULL);
+    assert(data != NULL);
+    
     list->length--;
-
+    
+    if (list->head == NULL) return;
     LLNode *node = NULL;
     if(list->head->data == data) {
         node = list->head;
@@ -145,15 +136,18 @@ void LLRemove(LinkedList *list, void *data)
 
     if (node != NULL)
     {
-        FreeLLNodeData(list->callbackFree, node->data);
+        FreeLLNodeData(list->callObj.callbackFree, node->data);
         free(node);
     }
 }
 void LLRemoveNode(LinkedList *list, LLNode *node)
 { 
-    if (list == NULL || list->head == NULL || node == NULL) exit(EXIT_FAILURE);
-    list->length--;
+    assert(list != NULL);
+    assert(node != NULL);
 
+    list->length--;
+    
+    if (list->head == NULL) return;
     if(list->head == node) {
         list->head = list->head->next;
     }
@@ -170,16 +164,15 @@ void LLRemoveNode(LinkedList *list, LLNode *node)
     
     if (node != NULL)
     {
-        FreeLLNodeData(list->callbackFree, node->data);
+        FreeLLNodeData(list->callObj.callbackFree, node->data);
         free(node);
     }
 }
 void LLRemoveAll(LinkedList *list)
 {
-    if (list == NULL) exit(EXIT_FAILURE);
-    if (list->head == NULL) return;
+    assert(list != NULL);
     
-
+    if (list->head == NULL) return;
     LLNode *current = list->head;
     LLNode *preNode = NULL;
     while (current->next != NULL)
@@ -192,13 +185,13 @@ void LLRemoveAll(LinkedList *list)
 }
 void LLPrint(LinkedList *list)
 {
-    if (list == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
     
     LLNode *current = list->head;
     while (current != NULL)
     {
         printf("(");
-        PrintLLNodeData(list->callbackPrint, current->data);
+        PrintLLNodeData(list->callObj.callbackPrint, current->data);
         printf(") ->");
         current = current->next;
     }
@@ -206,19 +199,21 @@ void LLPrint(LinkedList *list)
 }
 bool LLHas(LinkedList *list, void *data)
 {
-    if (list == NULL || data == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+    assert(data != NULL);
     
     LLNode *current = list->head;
     while (current != NULL)
     {
-        if(CompareLLNodeData(list->callbackCompare, current->data, data) == true) return true;
+        if(CompareLLNodeData(list->callObj.callbackCompare, current->data, data) == true) return true;
         current = current->next;
     }
     return false;
 }
 bool LLHasNode(LinkedList *list, LLNode *node)
 {
-    if (list == NULL || node == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+    assert(node != NULL);
     
     LLNode *current = list->head;
     while (current != NULL)
@@ -242,15 +237,16 @@ LLNode *LLFindNode(LinkedList *list, void *data)
 }
 int LLGetSize(LinkedList *list)
 {
+    assert(list != NULL);
     return list->length;
 }
 
 // private
-void FreeLLNodeData(Callback freeCallback, void *data) {
+void FreeLLNodeData(CallbackFree freeCallback, void *data) {
 	if (freeCallback != NULL)
 		freeCallback(data);
 }
-void PrintLLNodeData(Callback printCallback, void *data)
+void PrintLLNodeData(CallbackPrint printCallback, void *data)
 {
     if (printCallback != NULL)
 		printCallback(data);
