@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
 #include <assert.h>
 #include "DoubleLinkedList.h"
 #include "sharedStruct/DLLStructImp.h"
@@ -45,7 +46,10 @@ DLLNode *NewDLLNode(DLinkedList *list, void *data)
 	result->data = malloc(list->data_size);
 	if (result->data == NULL) exit(EXIT_FAILURE);
     
-    result->data = data;
+    if(list->callObj.callbackCompare != NULL)
+        memcpy(result->data, data, list->data_size);
+    else // if we are Comparing by address store address
+        result->data = data;
     result->next = NULL;
     result->previous = NULL;
 
@@ -129,19 +133,20 @@ void DLLRemove(DLinkedList *list, void *data)
 
     // Removing
     DLLNode *node = NULL;
-    if (data == list->tail->data && data == list->head->data)
+    if (CompareDLLNodeData(list->callObj.callbackCompare, list->tail->data, data) == true && 
+        CompareDLLNodeData(list->callObj.callbackCompare, list->head->data, data) == true)
     {
         node = list->head;
         list->head = NULL;
         list->tail = NULL;
     }
-    else if (data == list->head->data) {
+    else if (CompareDLLNodeData(list->callObj.callbackCompare, list->head->data, data) == true) {
         node = list->head;
         if (list->head->next != NULL) 
             list->head->next->previous = NULL;
         list->head = list->head->next;
     }
-    else if (data == list->tail->data)
+    else if (CompareDLLNodeData(list->callObj.callbackCompare, list->tail->data, data) == true)
     {
         node = list->tail;
         if (list->tail->previous != NULL) 
@@ -151,7 +156,7 @@ void DLLRemove(DLinkedList *list, void *data)
     else
     {
         DLLNode *currentNode = list->head;
-        while (currentNode->data != data)
+        while (CompareDLLNodeData(list->callObj.callbackCompare, currentNode->data, data) == false)
         {   
             currentNode = currentNode->next;
         }
@@ -269,7 +274,7 @@ DLLNode *DLLFindNode(DLinkedList *list, void *data)
     DLLNode *current = list->head;
     while (current != NULL)
     {
-        if(current->data == data) return current;
+        if(CompareDLLNodeData(list->callObj.callbackCompare, current->data, data) == true) return current;
         current = current->next;
     }
     return NULL;
@@ -296,8 +301,11 @@ void PrintDLLNodeData(CallbackPrint printCallback, void *data)
 bool CompareDLLNodeData(CallbackCompare compareCallback, void *data1, void *data2)
 {
     if (compareCallback != NULL)
+    {
 		return compareCallback(data1, data2);
-    else {
+    }
+    else 
+    {
         return data1 == data2;
     }
 }

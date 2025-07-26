@@ -20,6 +20,7 @@ bool compareInt(void *a, void *b)
 }
 
 CallbackObj callObj = {freeInt, printInt, compareInt};
+CallbackObj callObj2 = {freeInt, printInt, NULL};
 
 TEST(LinkedList, NewLL) {
     // arrange
@@ -52,17 +53,24 @@ TEST(LinkedList, FreeLL) {
 TEST(LinkedList, NewLLNode) {
     // arrange
     LinkedList *list = NewLL(sizeof(int), callObj);
+    LinkedList *list2 = NewLL(sizeof(int), callObj2);
 
     LLNode *node = NULL;
+    LLNode *node2 = NULL;
     int value[] = {1};
 
     // act
     node = NewLLNode(list, value);
+    node2 = NewLLNode(list2, value);
 
     // expect
     ASSERT_NE(node, nullptr);
     EXPECT_EQ(node->next, nullptr);
-    EXPECT_EQ(node->data, value);
+    EXPECT_EQ(*((int*)node->data), *value);
+
+    ASSERT_NE(node2, nullptr);
+    EXPECT_EQ(node2->next, nullptr);
+    EXPECT_EQ(node2->data, value);
 }
 
 TEST(LinkedList, LLAdd) {
@@ -182,15 +190,16 @@ TEST(LinkedList, LLRemove) {
     LLAddNode(list, node2);
     LLAddNode(list, node3);
     LLAddNode(list, node4);
+
     // act
-    LLRemove(list, values+1);
+    LLRemove(list, values+1);  // remove middle
 
     // expect
     EXPECT_EQ(list->length, 3);
     EXPECT_EQ(node3->next, node1);
     
     // act
-    LLRemove(list, values+3);
+    LLRemove(list, values+3);  // remove head
 
     // expect
     EXPECT_EQ(list->length, 2);
@@ -307,32 +316,48 @@ TEST(LinkedList, LLHasNode) {
 }
 
 TEST(LinkedList, LLFindNode) {
+    // with the Compare CallBack
     // arrange
     LinkedList *list = NewLL(sizeof(int), callObj);
-
-    LLNode *node1IsHere = nullptr;
-    LLNode *node2IsHere = nullptr;
-    LLNode *node3IsHere = nullptr;
-    LLNode *node4IsHere = nullptr;
+    LLNode *node1Fonud = nullptr;
+    LLNode *node2Fonud = nullptr;
+    LLNode *node3Fonud = nullptr;
+    LLNode *node4Fonud = nullptr;
     int values[] = {1, 2, 3};
-    LLNode *node1 = NewLLNode(list, values);
-    LLNode *node2 = NewLLNode(list, values+1);
-    LLNode *node3 = NewLLNode(list, values+2);
-    LLAddNode(list, node1);
-    LLAddNode(list, node2);
-    LLAddNode(list, node3);
+    LLAdd(list, values);
+    LLAdd(list, values+1);
+    LLAdd(list, values+2);
 
     // act
-    node1IsHere = LLFindNode(list, values);
-    node2IsHere = LLFindNode(list, values+1);
-    node3IsHere = LLFindNode(list, values+2);
-    node4IsHere = LLFindNode(list, values+3);
+    node1Fonud = LLFindNode(list, values);
+    node2Fonud = LLFindNode(list, values+1);
+    node3Fonud = LLFindNode(list, values+2);
+    node4Fonud = LLFindNode(list, values+3);
 
     // expect
-    EXPECT_EQ(node1IsHere, node1);
-    EXPECT_EQ(node2IsHere, node2);
-    EXPECT_EQ(node3IsHere, node3);
-    EXPECT_EQ(node4IsHere, nullptr);
+    EXPECT_EQ( *((int*)node1Fonud->data), *(values));
+    EXPECT_EQ( *((int*)node2Fonud->data), *(values+1));
+    EXPECT_EQ( *((int*)node3Fonud->data), *(values+2));
+    EXPECT_EQ(node4Fonud, nullptr);
+
+    // without the Compare CallBack
+    // arrange
+    LinkedList *list2 = NewLL(sizeof(int), callObj2);
+    LLAdd(list2, values);
+    LLAdd(list2, values+1);
+    LLAdd(list2, values+2);
+
+    // act
+    node1Fonud = LLFindNode(list2, values);
+    node2Fonud = LLFindNode(list2, values+1);
+    node3Fonud = LLFindNode(list2, values+2);
+    node4Fonud = LLFindNode(list2, values+3);
+
+    // expect
+    EXPECT_EQ(node1Fonud->data, values);
+    EXPECT_EQ(node2Fonud->data, values+1);
+    EXPECT_EQ(node3Fonud->data, values+2);
+    EXPECT_EQ(node4Fonud, nullptr);
 }
 
 TEST(LinkedList, DLLGetSize) {

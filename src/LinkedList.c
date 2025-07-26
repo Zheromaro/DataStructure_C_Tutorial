@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
 #include <assert.h>
 #include "LinkedList.h"
 #include "sharedStruct/LLStructImp.h"
@@ -36,12 +37,17 @@ void FreeLL(LinkedList **list){
 LLNode *NewLLNode(LinkedList *list, void *data)
 {
 	assert(list != NULL);
+	assert(data != NULL);
+
     LLNode *result = calloc(sizeof(LLNode), 1);
 	if (result == NULL) exit(EXIT_FAILURE);
 	result->data = malloc(list->data_size);
 	if (result->data == NULL) exit(EXIT_FAILURE);
 
-	result->data = data;
+	if(list->callObj.callbackCompare != NULL)
+        memcpy(result->data, data, list->data_size);
+    else // if we are Comparing by address store address
+        result->data = data;
     result->next = NULL;
 
     return result;
@@ -115,14 +121,16 @@ void LLRemove(LinkedList *list, void *data)
     
     if (list->head == NULL) return;
     LLNode *node = NULL;
-    if(list->head->data == data) {
+    
+    if(CompareLLNodeData(list->callObj.callbackCompare, list->head->data, data) == true) {
         node = list->head;
         list->head = list->head->next;
     }
     else
     {
         LLNode *preElement = list->head;
-        while (preElement->next != NULL && preElement->next->data != data)
+        while (preElement->next != NULL && 
+               CompareLLNodeData(list->callObj.callbackCompare, preElement->next->data, data) == false)
         {   
             preElement = preElement->next;
         }
@@ -225,14 +233,17 @@ bool LLHasNode(LinkedList *list, LLNode *node)
 }
 LLNode *LLFindNode(LinkedList *list, void *data)
 {
-    if (list == NULL) exit(EXIT_FAILURE);
+    assert(list != NULL);
+    assert(data != NULL);
     
     LLNode *current = list->head;
     while (current != NULL)
     {
-        if(current->data == data) return current;
+        if(CompareLLNodeData(list->callObj.callbackCompare, current->data, data) == true) 
+            return current;
         current = current->next;
     }
+
     return NULL;
 }
 int LLGetSize(LinkedList *list)
@@ -256,8 +267,11 @@ void PrintLLNodeData(CallbackPrint printCallback, void *data)
 bool CompareLLNodeData(CallbackCompare compareCallback, void *data1, void *data2)
 {
     if (compareCallback != NULL)
+    {
 		return compareCallback(data1, data2);
-    else {
+    }
+    else 
+    {
         return data1 == data2;
     }
 }

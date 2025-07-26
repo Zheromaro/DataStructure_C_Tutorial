@@ -20,6 +20,7 @@ bool compareIntDLL(void *a, void *b)
 }
 
 CallbackObj callObjDLL = {freeIntDLL, printIntDLL, compareIntDLL};
+CallbackObj callObjDLL2 = {freeIntDLL, printIntDLL, NULL};
 
 
 TEST(DoubleLinkedList, NewDLL) {
@@ -53,17 +54,26 @@ TEST(DoubleLinkedList, FreeDLL) {
 TEST(DoubleLinkedList, NewDLLNode) {
     // arrange
     DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
+    DLinkedList *list2 = NewDLL(sizeof(int), callObjDLL2);
+
     DLLNode *node = NULL;
+    DLLNode *node2 = NULL;
     int value[] = {1};
 
     // act
     node = NewDLLNode(list, value);
+    node2 = NewDLLNode(list2, value);
 
     // expect
     ASSERT_NE(node, nullptr);
     EXPECT_EQ(node->next, nullptr);
     EXPECT_EQ(node->previous, nullptr);
-    EXPECT_EQ(node->data, value);
+    EXPECT_EQ(*((int*)node->data), *value);
+
+    ASSERT_NE(node2, nullptr);
+    EXPECT_EQ(node2->next, nullptr);
+    EXPECT_EQ(node->previous, nullptr);
+    EXPECT_EQ(node2->data, value);
 }
 
 TEST(DoubleLinkedList, DLLAdd) {
@@ -200,13 +210,14 @@ TEST(DoubleLinkedList, DLLRemove) {
     DLLAddNode(list, node4);
     DLLAddNode(list, node5);
 
+    
     // act
     DLLRemove(list, values+1); // remove middle
 
     // expect
     EXPECT_EQ(list->length, 4);
     EXPECT_EQ(node3->next, node1);
-    EXPECT_EQ(node1->previous, node3);
+    EXPECT_EQ(node1->previous, node3);    
 
     // act
     DLLRemove(list, values+4);  // remove first
@@ -345,13 +356,14 @@ TEST(DoubleLinkedList, DLLHasNode) {
 }
 
 TEST(DoubleLinkedList, DLLFindNode) {
+    // with the Compare CallBack
     // arrange
     DLinkedList *list = NewDLL(sizeof(int), callObjDLL);
+    DLLNode *node1Found = nullptr;
+    DLLNode *node2Found = nullptr;
+    DLLNode *node3Found = nullptr;
+    DLLNode *node4Found = nullptr;
     int values[] = {1, 2, 3, 4}; 
-    DLLNode *node1Found = NewDLLNode(list, values);
-    DLLNode *node2Found = NewDLLNode(list, values+1);
-    DLLNode *node3Found = NewDLLNode(list, values+2);
-    DLLNode *node4Found = NewDLLNode(list, values+3);
     DLLAdd(list, values);
     DLLAdd(list, values+1);
     DLLAdd(list, values+2);
@@ -361,6 +373,25 @@ TEST(DoubleLinkedList, DLLFindNode) {
     node2Found = DLLFindNode(list, values+1);
     node3Found = DLLFindNode(list, values+2);
     node4Found = DLLFindNode(list, values+3);
+
+    // expect
+    EXPECT_EQ( *((int*)node1Found->data), *(values));
+    EXPECT_EQ( *((int*)node2Found->data), *(values+1));
+    EXPECT_EQ( *((int*)node3Found->data), *(values+2));
+    EXPECT_EQ(node4Found, nullptr);
+
+    // without the Compare CallBack
+    // arrange
+    DLinkedList *list2 = NewDLL(sizeof(int), callObjDLL2);
+    DLLAdd(list2, values);
+    DLLAdd(list2, values+1);
+    DLLAdd(list2, values+2);
+
+    // act
+    node1Found = DLLFindNode(list2, values);
+    node2Found = DLLFindNode(list2, values+1);
+    node3Found = DLLFindNode(list2, values+2);
+    node4Found = DLLFindNode(list2, values+3);
 
     // expect
     EXPECT_EQ(node1Found->data, values);

@@ -17,7 +17,7 @@ typedef bool(*CallbackCompare)(void *a, void *b);
         "##Print" Will print the address of node->data in console
         add "print_callback" if you want to print other values
     - CallbackCompare : 
-        "##Has" will look for node with the same data pointer 
+        "##Has", "##FindNode" and "##Remove" will look for node with the same data pointer 
         add "compare_callback" if you want to compare different things
 */
 typedef struct CallbackObj
