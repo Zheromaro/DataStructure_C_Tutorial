@@ -19,8 +19,8 @@ bool compareIntDLL(void *a, void *b)
     return *(int*)a == *(int*)b;
 }
 
-CallbackObj callObjDLL = {freeIntDLL, printIntDLL, compareIntDLL};
-CallbackObj callObjDLL2 = {freeIntDLL, printIntDLL, NULL};
+CallbackObj_LL callObjDLL = {freeIntDLL, printIntDLL, compareIntDLL};
+CallbackObj_LL callObjDLL2 = {freeIntDLL, printIntDLL, NULL};
 
 
 TEST(DoubleLinkedList, NewDLL) {

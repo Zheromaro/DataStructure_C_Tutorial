@@ -6,7 +6,7 @@
 #include "LinkedList.h"
 #include "sharedStruct/LLStructImp.h"
 
-Stack *NewStack(int dataSize, CallbackObj callObj)
+Stack *NewStack(int dataSize, CallbackObj_LL callObj)
 {   
     assert(dataSize > 0);
     return NewLL(dataSize, callObj);

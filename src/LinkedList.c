@@ -12,7 +12,7 @@ void PrintLLNodeData(CallbackPrint printCallback, void *data);
 bool CompareLLNodeData(CallbackCompare compareCallback, void *data1, void *data2);
 
 
-LinkedList *NewLL(int dataSize, CallbackObj callObj)
+LinkedList *NewLL(int dataSize, CallbackObj_LL callObj)
 {
     assert(dataSize > 0);	
 	LinkedList *list = malloc(sizeof(LinkedList));

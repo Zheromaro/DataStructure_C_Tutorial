@@ -18,7 +18,7 @@ typedef struct Entry
 typedef struct HashTabel
 {
     unsigned int size;
-    HashFunction *hash;
+    CallbackObj_HT callObj;
     Entry **elements;
 } HashTabel;
 
@@ -27,18 +27,22 @@ unsigned int GetHashIndex(HashTabel *ht, const char *constKey);
 bool CompareHTNode(void *a, void *b);
 
 
-HashTabel *NewHT(unsigned int size, HashFunction *hf)
+HashTabel *NewHT(unsigned int size, CallbackObj_HT callObj)
 {
     assert(size > 0);
 
-    CallbackObj callObj = {NULL, NULL, NULL};
-    callObj.callbackCompare = CompareHTNode;
+    CallbackObj_LL callObjLL = {NULL, NULL, NULL};
+    callObjLL.callbackCompare = CompareHTNode;
+    callObjLL.callbackFree = callObj.callbackFree;
+    callObjLL.callbackPrint = callObj.callbackPrint;
 
     HashTabel *ht = malloc(sizeof(HashTabel));
     if (ht == NULL) exit(EXIT_FAILURE);
     
     ht->size = size;
-    ht->hash = hf;
+    ht->callObj.callbackFree = callObj.callbackFree;
+    ht->callObj.callbackPrint = callObj.callbackPrint;
+    ht->callObj.callbackHash = callObj.callbackHash;
     // note : calloc zeros out the memory
     ht->elements = calloc(sizeof(Entry*), ht->size);
     
@@ -48,7 +52,7 @@ HashTabel *NewHT(unsigned int size, HashFunction *hf)
         ht->elements[i] = malloc(sizeof(Entry));
         if (ht->elements[i] == NULL) exit(EXIT_FAILURE);
 
-        ht->elements[i]->list = NewLL(sizeof(HTNode), callObj);    
+        ht->elements[i]->list = NewLL(sizeof(HTNode), callObjLL);    
     }
     return ht;
 }
@@ -146,7 +150,8 @@ void HTPrint(HashTabel *ht)
 
 
 // private
-unsigned int Hash(const char *constKey, int size){
+unsigned int Hash(const char *constKey, int size)
+{
     unsigned long hash = 5381;
     int c;
 
@@ -157,16 +162,16 @@ unsigned int Hash(const char *constKey, int size){
 }
 unsigned int GetHashIndex(HashTabel *ht, const char *constKey)
 {
-    if (ht->hash == NULL)
+    if (ht->callObj.callbackHash == NULL)
     {
         Hash(constKey, ht->size);
     }
     else
     {
-        ht->hash(constKey, ht->size);
+        ht->callObj.callbackHash(constKey, ht->size);
     }
-    
 }
-bool CompareHTNode(void *a, void *b){
+bool CompareHTNode(void *a, void *b)
+{
     return !strcmp(((HTNode*)a)->key, ((char*)b));
 }

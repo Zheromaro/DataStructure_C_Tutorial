@@ -6,8 +6,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "sharedStruct/LLStruct.h"
+#include "Callbacks/CallbackObj_HT.h"
 
-typedef unsigned int (HashFunction)(const char*, int);
 typedef struct HashTabel HashTabel;
 
 /*
@@ -15,7 +15,7 @@ typedef struct HashTabel HashTabel;
     - size : to know the size of the hash table needed
     - hf : not nesesary but for custom HashFunctions
 */
-HashTabel *NewHT(uint32_t size, HashFunction *hf);
+HashTabel *NewHT(uint32_t size, CallbackObj_HT callObj);
 void FreeHT(HashTabel **htptr);
 bool HTInsert(HashTabel *ht, const char *constKey, void *value);
 void HTDelete(HashTabel *ht, const char *constKey);

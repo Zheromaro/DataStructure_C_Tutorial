@@ -4,6 +4,6 @@
 typedef void(*CallbackFree)(void *);
 typedef void(*CallbackPrint)(void *);
 typedef bool(*CallbackCompare)(void *a, void *b);
-typedef unsigned int (HashFunction)(const char*, int);
+typedef unsigned int (*CallbackHash)(const char*, int);
 
 #endif

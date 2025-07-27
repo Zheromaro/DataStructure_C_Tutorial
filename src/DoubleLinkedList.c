@@ -12,7 +12,7 @@ void PrintDLLNodeData(CallbackPrint printCallback, void *data);
 bool CompareDLLNodeData(CallbackCompare compareCallback, void *data1, void *data2);
 
 
-DLinkedList *NewDLL(int dataSize, CallbackObj callObj)
+DLinkedList *NewDLL(int dataSize, CallbackObj_LL callObj)
 {
     assert(dataSize > 0);	
     DLinkedList *list = malloc(sizeof(DLinkedList));

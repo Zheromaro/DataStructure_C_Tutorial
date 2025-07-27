@@ -20,14 +20,24 @@ typedef struct Entry
 typedef struct HashTabel
 {
     unsigned int size;
-    HashFunction *hash;
+    CallbackObj_HT callObj;
     Entry **elements;
 } HashTabel;
 
+void freeIntHT(void *value)
+{
+
+}
+void printIntHT(void *value)
+{
+    printf("%d", *(int*)value);
+}
 unsigned int Hash(const char* str, int size)
 {
     return 0;
 }
+
+CallbackObj_HT callObjHT = {freeIntHT, printIntHT, Hash};
 #pragma endregion
 
 class HashTabelF : public ::testing::Test
@@ -39,7 +49,7 @@ public:
     
     // called before every TEST_F
     void SetUp() override {
-        table = NewHT(size, nullptr);
+        table = NewHT(size, callObjHT);
     }
     
     // called after every TEST_F
@@ -54,11 +64,13 @@ TEST(HashTabel, NewHT) {
     int size = 5;
 
     // act
-    table = NewHT(size, Hash);
+    table = NewHT(size, callObjHT);
 
     // expect
     ASSERT_NE(table, nullptr);
-    EXPECT_EQ(table->hash, Hash);
+    EXPECT_EQ(table->callObj.callbackFree, freeIntHT);
+    EXPECT_EQ(table->callObj.callbackPrint, printIntHT);
+    EXPECT_EQ(table->callObj.callbackHash, Hash);
     EXPECT_NE(table->elements, nullptr);
     EXPECT_NE(table->elements[4], nullptr);
     EXPECT_NE(table->elements[4]->list, nullptr);
@@ -73,7 +85,7 @@ TEST(HashTabel, FreeHT) {
     // arrange
     HashTabel *table = nullptr;
     int size = 5;
-    table = NewHT(size, Hash);
+    table = NewHT(size, callObjHT);
 
     // act
     FreeHT(&table);

@@ -2,7 +2,7 @@
 #define LL_STRUCT_IMP_H
 
 #include <stdbool.h>
-#include "CallbackObj.h"
+#include "Callbacks/CallbackObj_LL.h"
 
 
 typedef struct LLNode
@@ -15,7 +15,7 @@ typedef struct LinkedList
     LLNode *head;
     int length;
 	int data_size;
-    CallbackObj callObj;
+    CallbackObj_LL callObj;
 } LinkedList;
 
 

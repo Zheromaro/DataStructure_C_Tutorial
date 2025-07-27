@@ -7,7 +7,7 @@
 #include "sharedStruct/DLLStructImp.h"
 
 
-Queue *NewQueue(int dataSize, CallbackObj callObj){
+Queue *NewQueue(int dataSize, CallbackObj_LL callObj){
     assert(dataSize > 0);
     return NewDLL(dataSize, callObj);
 }

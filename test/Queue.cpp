@@ -19,7 +19,7 @@ bool compareIntQueue(void *a, void *b)
     return *((int*)a) == *((int*)b);
 }
 
-CallbackObj callObjQueue = {freeIntQueue, printIntQueue, compareIntQueue};
+CallbackObj_LL callObjQueue = {freeIntQueue, printIntQueue, compareIntQueue};
 
 
 TEST(Queue, NewQueue) {

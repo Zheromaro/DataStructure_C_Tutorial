@@ -2,11 +2,11 @@
 #define LINKED_LIST_H
 
 #include <stdbool.h>
-#include "CallbackObj.h"
+#include "Callbacks/CallbackObj_LL.h"
 #include "sharedStruct/LLStruct.h"
 
 
-LinkedList *NewLL(int dataSize, CallbackObj callObj);
+LinkedList *NewLL(int dataSize, CallbackObj_LL callObj);
 void FreeLL(LinkedList **list);
 LLNode *NewLLNode(LinkedList *list, void *data);
 void LLAdd(LinkedList *list, void *data);

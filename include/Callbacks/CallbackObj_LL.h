@@ -1,11 +1,8 @@
-#ifndef CALLBACK_OBJ_H
-#define CALLBACK_OBJ_H
+#ifndef CALLBACK_OBJ_LL_H
+#define CALLBACK_OBJ_LL_H
 
 #include <stdbool.h>
-
-typedef void(*CallbackFree)(void *);
-typedef void(*CallbackPrint)(void *);
-typedef bool(*CallbackCompare)(void *a, void *b);
+#include "CallBacks.h"
 
 /*  Has those Callbacks 
 
@@ -24,7 +21,6 @@ typedef struct CallbackObj_LL
 	CallbackFree callbackFree;
 	CallbackPrint callbackPrint;
 	CallbackCompare callbackCompare;
-} CallbackObj;
-
+} CallbackObj_LL;
 
 #endif 

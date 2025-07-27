@@ -19,8 +19,8 @@ bool compareInt(void *a, void *b)
     return *((int*)a) == *((int*)b);
 }
 
-CallbackObj callObj = {freeInt, printInt, compareInt};
-CallbackObj callObj2 = {freeInt, printInt, NULL};
+CallbackObj_LL callObj = {freeInt, printInt, compareInt};
+CallbackObj_LL callObj2 = {freeInt, printInt, NULL};
 
 TEST(LinkedList, NewLL) {
     // arrange

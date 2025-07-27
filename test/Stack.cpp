@@ -18,7 +18,7 @@ bool compareIntStack(void *a, void *b)
 {
     return *((int*)a) == *((int*)b);
 }
-CallbackObj callObjStack = {freeIntStack, printIntStack, compareIntStack};
+CallbackObj_LL callObjStack = {freeIntStack, printIntStack, compareIntStack};
 
 
 TEST(Stack, NewStack) {
