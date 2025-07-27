@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stddef.h>
-#include <assert.h>
+#include <assert.h>    
+#include <string.h>
 #include "LinkedList.h"
 #include "sharedStruct/LLStructImp.h"
 #include "HashTabel.h"
@@ -21,17 +22,21 @@ typedef struct HashTabel
     Entry **elements;
 } HashTabel;
 
-unsigned int Hash(const char *keyConst, int size);
-unsigned int GetHashIndex(HashTabel *ht, const char *keyConst);
+unsigned int Hash(const char *constKey, int size);
+unsigned int GetHashIndex(HashTabel *ht, const char *constKey);
 bool CompareHTNode(void *a, void *b);
 
 
 HashTabel *NewHT(unsigned int size, HashFunction *hf)
 {
+    assert(size > 0);
+
     CallbackObj callObj = {NULL, NULL, NULL};
     callObj.callbackCompare = CompareHTNode;
 
     HashTabel *ht = malloc(sizeof(HashTabel));
+    if (ht == NULL) exit(EXIT_FAILURE);
+    
     ht->size = size;
     ht->hash = hf;
     // note : calloc zeros out the memory
@@ -40,16 +45,19 @@ HashTabel *NewHT(unsigned int size, HashFunction *hf)
     LinkedList *list = NULL;
     for (int i = 0; i < ht->size; i++)
     {
-        list = ht->elements[i]->list;
-        if (list != NULL)
-            NewLL(sizeof(HTNode), callObj);
-            
+        ht->elements[i] = malloc(sizeof(Entry));
+        if (ht->elements[i] == NULL) exit(EXIT_FAILURE);
+
+        ht->elements[i]->list = NewLL(sizeof(HTNode), callObj);    
     }
     return ht;
 }
-void FreeHT(HashTabel *ht)
+void FreeHT(HashTabel **htptr)
 {
-    assert(ht != NULL);
+    assert(htptr != NULL);
+    assert(*htptr != NULL);
+
+    HashTabel *ht = *htptr;
 
     LinkedList *list = NULL;
     for (int i = 0; i < ht->size; i++)
@@ -57,28 +65,33 @@ void FreeHT(HashTabel *ht)
         list = ht->elements[i]->list;
         if (list != NULL)
             FreeLL(&list);
+        
+        free(ht->elements[i]);
+        ht->elements[i] = NULL;
     }
     
     free(ht->elements);
+    ht->elements = NULL;
     free(ht);
+    *htptr = NULL;
 }
-bool HTInsert(HashTabel *ht, const char *keyConst, void *value)
+bool HTInsert(HashTabel *ht, const char *constKey, void *value)
 {
     assert(ht != NULL);
 
-    if (keyConst == NULL || value == NULL) return false;
-    size_t index = GetHashIndex(ht, keyConst); 
+    if (constKey == NULL || value == NULL) return false;
+    size_t index = GetHashIndex(ht, constKey); 
     
-    if (HTHas(ht, keyConst) != false) return false;
+    if (HTHas(ht, constKey) != false) return false;
 
     // creat new node
     HTNode *node = malloc(sizeof(HTNode));
     if (node == NULL) exit(EXIT_FAILURE);
     
     // assign new node
-    node->key = malloc(strlen(keyConst)+1);
+    node->key = malloc(strlen(constKey)+1);
     if (node->key == NULL) exit(EXIT_FAILURE);
-    strcpy(node->key, keyConst);
+    strcpy(node->key, constKey);
     node->value = value;
 
     // insert new node in LinkedList
@@ -90,26 +103,30 @@ bool HTInsert(HashTabel *ht, const char *keyConst, void *value)
 
     return true;
 }
-void HTDelete(HashTabel *ht, const char *keyConst)
+void HTDelete(HashTabel *ht, const char *constKey)
 {
     assert(ht != NULL);
-    assert(keyConst != NULL);
+    assert(ht->elements != NULL);
+    assert(constKey != NULL);
 
-    size_t index = GetHashIndex(ht, keyConst); 
-    char *key = strcpy(key, keyConst);
-
+    size_t index = GetHashIndex(ht, constKey); 
+    char *key = strdup(constKey);
+    if (key == NULL) exit(EXIT_FAILURE);
     LinkedList *list = ht->elements[index]->list;
+
     LLRemove(list, key); 
 }
-bool HTHas(HashTabel *ht, const char *keyConst)
+bool HTHas(HashTabel *ht, const char *constKey)
 {
     assert(ht != NULL);
-    assert(keyConst != NULL);
+    assert(constKey != NULL);
+    assert(ht->elements != NULL);
 
-    size_t index = GetHashIndex(ht, keyConst); 
-    char *key = strcpy(keyConst, keyConst);
-
+    size_t index = GetHashIndex(ht, constKey); 
+    char *key = strdup(constKey);
+    if (key == NULL) exit(EXIT_FAILURE);
     LinkedList *list = ht->elements[index]->list;
+
     return LLHas(list, key);
 }
 void HTPrint(HashTabel *ht)
@@ -119,35 +136,37 @@ void HTPrint(HashTabel *ht)
     printf("Start Table\n");
     for (int i = 0; i < ht->size; i++)
     {
+        LinkedList *list = ht->elements[i]->list;
+        if (list->head == NULL) continue;
         printf("\t%i\t", i);
-        LLPrint(ht->elements[i]->list);
+        LLPrint(list);
     }
     printf("End Table\n");
 }
 
 
 // private
-unsigned int Hash(const char *keyConst, int size){
+unsigned int Hash(const char *constKey, int size){
     unsigned long hash = 5381;
     int c;
 
-    while (c = *keyConst++)
+    while (c = *constKey++)
         hash = ((hash << 5) + hash) + c; /* hash * 33 + c */
 
     return hash % size;
 }
-unsigned int GetHashIndex(HashTabel *ht, const char *keyConst)
+unsigned int GetHashIndex(HashTabel *ht, const char *constKey)
 {
     if (ht->hash == NULL)
     {
-        Hash(keyConst, ht->size);
+        Hash(constKey, ht->size);
     }
     else
     {
-        ht->hash(keyConst, ht->size);
+        ht->hash(constKey, ht->size);
     }
     
 }
 bool CompareHTNode(void *a, void *b){
-    return strcmp(((HTNode*)a)->key, ((char*)b));
+    return !strcmp(((HTNode*)a)->key, ((char*)b));
 }

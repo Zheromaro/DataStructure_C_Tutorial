@@ -7,15 +7,19 @@
 #include <stdlib.h>
 #include "sharedStruct/LLStruct.h"
 
-typedef int (HashFunction)(const char*, int);
+typedef unsigned int (HashFunction)(const char*, int);
 typedef struct HashTabel HashTabel;
 
-
+/*
+    Creat a new HashTable
+    - size : to know the size of the hash table needed
+    - hf : not nesesary but for custom HashFunctions
+*/
 HashTabel *NewHT(uint32_t size, HashFunction *hf);
-void FreeHT(HashTabel *ht);
-bool HTInsert(HashTabel *ht, const char *keyConst, void *value);
-void HTDelete(HashTabel *ht, const char *keyConst);
-bool HTHas(HashTabel *ht, const char *keyConst);
+void FreeHT(HashTabel **htptr);
+bool HTInsert(HashTabel *ht, const char *constKey, void *value);
+void HTDelete(HashTabel *ht, const char *constKey);
+bool HTHas(HashTabel *ht, const char *constKey);
 void HTPrint(HashTabel *ht);
 
 #endif 

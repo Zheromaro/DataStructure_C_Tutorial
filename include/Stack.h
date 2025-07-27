@@ -2,6 +2,7 @@
 #define STACK_H
 
 #include <limits.h>
+#include "CallbackObj.h"
 #include "sharedStruct/LLStruct.h"
 
 #define STACK_EMPTY INT_MIN
