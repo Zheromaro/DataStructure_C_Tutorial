@@ -4,9 +4,11 @@
 
 typedef struct AVLTreeNode AVLTreeNode;
 
-AVLTreeNode *AVLTreeInsert(AVLTreeNode *root, int value);
-AVLTreeNode *AVLTreeDelete(AVLTreeNode *root, int value);
-bool AVLTreeHasNode(AVLTreeNode *root, int value);
+// TODO: make AVLTreeAdd & AVLTreeRemove return's bool
+
+AVLTreeNode *AVLTreeAdd(AVLTreeNode *root, int value);
+AVLTreeNode *AVLTreeRemove(AVLTreeNode *root, int value);
+bool AVLTreeHas(AVLTreeNode *root, int value);
 int  AVLTreeDepth(AVLTreeNode *root);
 void AVLTreePrint(AVLTreeNode *root);
 

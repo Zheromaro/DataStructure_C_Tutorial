@@ -8,6 +8,7 @@
 typedef DLLNode QueueElement;
 typedef DLinkedList Queue;
 
+// TODO: FreeQueue, Better PrintQueue
 
 Queue *NewQueue(int dataSize, CallbackObj_LL callObj);
 void Enqueue(Queue *q, void *value);

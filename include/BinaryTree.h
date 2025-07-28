@@ -4,10 +4,10 @@
 
 typedef struct BTreeNode BTreeNode;
 
-bool BTreeInsert(BTreeNode **rootptr, int value);
-bool BTreeDelete(BTreeNode **rootptr, int value);
-bool BTreeHasNode(BTreeNode *root, int value);
-int  BTreeDepth(BTreeNode *root);
-void BTreePrint(BTreeNode *root);
+bool BSTreeAdd(BTreeNode **rootptr, int value);
+bool BSTreeRemove(BTreeNode **rootptr, int value);
+bool BSTreeHas(BTreeNode *root, int value);
+int  BSTreeDepth(BTreeNode *root);
+void BSTreePrint(BTreeNode *root);
 
 #endif

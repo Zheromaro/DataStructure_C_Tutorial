@@ -84,7 +84,6 @@ TEST(LinkedList, LLAdd) {
     {
         LLAdd(list, values+i);
     }
-    
 
     // expect
     LLNode *node1 = list->head->next->next;

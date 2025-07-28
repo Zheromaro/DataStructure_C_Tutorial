@@ -13,15 +13,15 @@ typedef struct HTNode
     char *key;
     void *value;
 } HTNode;
-typedef struct Entry
+typedef struct HTEntry
 {
     LinkedList *list;
-} Entry;
+} HTEntry;
 typedef struct HashTabel
 {
     unsigned int size;
     CallbackObj_HT callObj;
-    Entry **elements;
+    HTEntry **elements;
 } HashTabel;
 
 void freeIntHT(void *value)
@@ -30,14 +30,15 @@ void freeIntHT(void *value)
 }
 void printIntHT(void *value)
 {
-    printf("%d", *(int*)value);
+    printf("%d", *((int*)((HTNode*)value)->value));
 }
 unsigned int Hash(const char* str, int size)
 {
     return 0;
 }
 
-CallbackObj_HT callObjHT = {freeIntHT, printIntHT, Hash};
+CallbackObj_HT callObjHT = {nullptr, printIntHT, nullptr};
+CallbackObj_HT callObjHT2 = {freeIntHT, printIntHT, Hash};
 #pragma endregion
 
 class HashTabelF : public ::testing::Test
@@ -64,7 +65,7 @@ TEST(HashTabel, NewHT) {
     int size = 5;
 
     // act
-    table = NewHT(size, callObjHT);
+    table = NewHT(size, callObjHT2);
 
     // expect
     ASSERT_NE(table, nullptr);
@@ -152,15 +153,23 @@ TEST_F(HashTabelF, HTHas)
     char key1[] = "Zahrawi";
     char key2[] = "Zahro";
     char key3[] = "Zahradin";
-    char key4[] = "Krimo";
-    int values[] = {2, 5, 46};
+    char key4[] = "Botato";
+    char key5[] = "Batata";
+    char key6[] = "Basal";
+    char key7[] = "Batal";
+    char key8[] = "Onion";
+    int values[] = {2, 5, 46, 99, 12, 8, 348, 0};
     HTInsert(table, key1, values);
     HTInsert(table, key2, values+1);
     HTInsert(table, key3, values+2);
+    HTInsert(table, key4, values+3);
+    HTInsert(table, key5, values+4);
+    HTInsert(table, key6, values+5);
+    HTInsert(table, key7, values+6);
 
     // act
     have1 = HTHas(table, key2);
-    have2 = HTHas(table, key4);
+    have2 = HTHas(table, key8);
 
     // expect
     EXPECT_TRUE(have1);
@@ -188,7 +197,6 @@ TEST_F(HashTabelF, ExternalLink) {
     HTInsert(table, key6, values+5);
     HTInsert(table, key7, values+6);
     HTInsert(table, key8, values+7);
-    HTPrint(table);
 
     // expect
     bool hasExternalLink = false;

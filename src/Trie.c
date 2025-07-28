@@ -27,7 +27,7 @@ void TriePrint(TrieNode *root)
     PrintTrieRec(root, NULL, 0);
     printf("--- done ---\n");
 }
-bool TrieInsertNode(TrieNode **root, char *signedtext)
+bool TrieAdd(TrieNode **root, char *signedtext)
 {
     if (*root == NULL)
     {
@@ -58,7 +58,7 @@ bool TrieInsertNode(TrieNode **root, char *signedtext)
     }
     
 }
-bool TrieDeleteNode(TrieNode **root, char *signedtext)
+bool TrieRemove(TrieNode **root, char *signedtext)
 {
     if (*root == NULL) return false;
 
@@ -69,7 +69,7 @@ bool TrieDeleteNode(TrieNode **root, char *signedtext)
     *root = TrieDeleteNodeRec(*root, text, &result);
     return result;
 }
-bool TrieHasNode(TrieNode *root, char *signedtext)
+bool TrieHas(TrieNode *root, char *signedtext)
 {
     unsigned char *text = (unsigned char *)signedtext;
     TrieNode *tmp = root;

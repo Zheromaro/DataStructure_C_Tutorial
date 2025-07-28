@@ -11,15 +11,15 @@ typedef struct HTNode
     char *key;
     void *value;
 } HTNode;
-typedef struct Entry
+typedef struct HTEntry
 {
     LinkedList *list;
-} Entry;
+} HTEntry;
 typedef struct HashTabel
 {
     unsigned int size;
     CallbackObj_HT callObj;
-    Entry **elements;
+    HTEntry **elements;
 } HashTabel;
 
 unsigned int Hash(const char *constKey, int size);
@@ -44,12 +44,12 @@ HashTabel *NewHT(unsigned int size, CallbackObj_HT callObj)
     ht->callObj.callbackPrint = callObj.callbackPrint;
     ht->callObj.callbackHash = callObj.callbackHash;
     // note : calloc zeros out the memory
-    ht->elements = calloc(sizeof(Entry*), ht->size);
+    ht->elements = calloc(sizeof(HTEntry*), ht->size);
     
     LinkedList *list = NULL;
     for (int i = 0; i < ht->size; i++)
     {
-        ht->elements[i] = malloc(sizeof(Entry));
+        ht->elements[i] = malloc(sizeof(HTEntry));
         if (ht->elements[i] == NULL) exit(EXIT_FAILURE);
 
         ht->elements[i]->list = NewLL(sizeof(HTNode), callObjLL);    

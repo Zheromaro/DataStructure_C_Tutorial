@@ -31,14 +31,14 @@ Graph *NewGraph(int numNodes)
         if (g->edges[i] == NULL) 
         {
             // cleanup again
-            GraphDestroy(&g);
+            FreeGraph(&g);
             exit(EXIT_FAILURE);
         }   
     }
     
     return g;
 }
-void GraphDestroy(Graph **pg)
+void FreeGraph(Graph **pg)
 {
     Graph *g = *pg;
     assert(g != NULL);
@@ -63,7 +63,7 @@ void GraphDestroy(Graph **pg)
     free(g);
     *pg = NULL;
 }
-bool GraphAddEdge(Graph *g, unsigned int fromNode, unsigned toNode)
+bool GraphInsertEdge(Graph *g, unsigned int fromNode, unsigned int toNode)
 {
     assert(g != NULL);
     assert(fromNode < g->numNodes);
@@ -77,7 +77,21 @@ bool GraphAddEdge(Graph *g, unsigned int fromNode, unsigned toNode)
     g->edges[fromNode][toNode] = true;
     return true;
 }
-bool GraphHasEdge(Graph *g, unsigned int fromNode, unsigned toNode)
+bool GraphRemoveEdge(Graph *g, unsigned int fromNode, unsigned int toNode)
+{
+    assert(g != NULL);
+    assert(fromNode < g->numNodes);
+    assert(toNode < g->numNodes);
+
+    if (GraphHasEdge(g, fromNode, toNode))
+    {
+        g->edges[fromNode][toNode] = false;
+        return true;
+    }
+
+    return false;
+}
+bool GraphHasEdge(Graph *g, unsigned int fromNode, unsigned int toNode)
 {
     assert(g != NULL);
     assert(fromNode < g->numNodes);

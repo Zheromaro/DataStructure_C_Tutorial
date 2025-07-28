@@ -22,16 +22,16 @@ AVLTreeNode *RightRotate(AVLTreeNode *x);
 void AVLTreePrintRec(AVLTreeNode *root, int level);
 
 
-AVLTreeNode *AVLTreeInsert(AVLTreeNode *root, int value)
+AVLTreeNode *AVLTreeAdd(AVLTreeNode *root, int value)
 {
     // 1. Perform standard BST insertion
     if (root == NULL)
         return NewAVLNode(value);
 
     if (value < root->value)
-        root->left = AVLTreeInsert(root->left, value);
+        root->left = AVLTreeAdd(root->left, value);
     else if (value > root->value)
-        root->right = AVLTreeInsert(root->right, value);
+        root->right = AVLTreeAdd(root->right, value);
     else // Equal keys are not allowed in BST
         return root;
     
@@ -62,15 +62,15 @@ AVLTreeNode *AVLTreeInsert(AVLTreeNode *root, int value)
 
     return root;
 }
-AVLTreeNode *AVLTreeDelete(AVLTreeNode *root, int value)
+AVLTreeNode *AVLTreeRemove(AVLTreeNode *root, int value)
 {
     // 1. Perform standard BST deletion
     if (root == NULL)
         return root; // not found
     if (value < root->value)
-        root->left = AVLTreeDelete(root->left, value);
+        root->left = AVLTreeRemove(root->left, value);
     else if (value > root->value)
-        root->right = AVLTreeDelete(root->right, value);
+        root->right = AVLTreeRemove(root->right, value);
     else
     {
         if (root->left == NULL || root->right == NULL)
@@ -90,7 +90,7 @@ AVLTreeNode *AVLTreeDelete(AVLTreeNode *root, int value)
         {
             AVLTreeNode *temp = GetMinAVLNode(root->right);
             root->value = temp->value;
-            root->right =  AVLTreeDelete(root->right, temp->value);
+            root->right =  AVLTreeRemove(root->right, temp->value);
         }
     }
 
@@ -124,7 +124,7 @@ AVLTreeNode *AVLTreeDelete(AVLTreeNode *root, int value)
 
     return root;
 }
-bool AVLTreeHasNode(AVLTreeNode *root, int value)
+bool AVLTreeHas(AVLTreeNode *root, int value)
 {
     if (root == NULL){ 
         return false;
@@ -133,9 +133,9 @@ bool AVLTreeHasNode(AVLTreeNode *root, int value)
         return true;
     }
     if (value < root->value){
-        return AVLTreeHasNode(root->left, value);
+        return AVLTreeHas(root->left, value);
     } else {
-        return AVLTreeHasNode(root->right, value);
+        return AVLTreeHas(root->right, value);
     }
 }
 int AVLTreeDepth(AVLTreeNode *root)

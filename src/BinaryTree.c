@@ -17,7 +17,7 @@ BTreeNode *NewBTreeRoot(int value);
 void BTreePrintRec(BTreeNode *root, int level);
 
 
-bool BTreeInsert(BTreeNode **rootptr, int value)
+bool BSTreeAdd(BTreeNode **rootptr, int value)
 {
     BTreeNode *root = *rootptr;
     if (root == NULL)
@@ -31,20 +31,20 @@ bool BTreeInsert(BTreeNode **rootptr, int value)
     }
     if (value < root->value)
     {
-        return BTreeInsert(&(root->left), value);
+        return BSTreeAdd(&(root->left), value);
     } else {
-        return BTreeInsert(&(root->right), value);
+        return BSTreeAdd(&(root->right), value);
     }
 }
-bool BTreeDelete(BTreeNode **rootptr, int value)
+bool BSTreeRemove(BTreeNode **rootptr, int value)
 {
     BTreeNode *root = *rootptr;
     if (root == NULL)
         return false;
     if (value < root->value)
-        return BTreeDelete(&root->left, value);
+        return BSTreeRemove(&root->left, value);
     else if (value > root->value)
-        return BTreeDelete(&root->right, value);
+        return BSTreeRemove(&root->right, value);
     else
     {
         if (root->left == NULL || root->right == NULL)
@@ -66,12 +66,12 @@ bool BTreeDelete(BTreeNode **rootptr, int value)
         {
             BTreeNode *temp = GetMinBNode(root->right);
             root->value = temp->value;
-            return BTreeDelete(&root->right, temp->value);
+            return BSTreeRemove(&root->right, temp->value);
         }
          
     }
 }
-bool BTreeHasNode(BTreeNode *root, int value)
+bool BSTreeHas(BTreeNode *root, int value)
 {
     if (root == NULL)
     {
@@ -84,27 +84,27 @@ bool BTreeHasNode(BTreeNode *root, int value)
     
     if (value < root->value)
     {
-        return BTreeHasNode(root->left, value);
+        return BSTreeHas(root->left, value);
     } else {
-        return BTreeHasNode(root->right, value);
+        return BSTreeHas(root->right, value);
     }
     
 }
-int BTreeDepth(BTreeNode *root)
+int BSTreeDepth(BTreeNode *root)
 {
     if (root == NULL)
         return 0;
     
     if (root->left != NULL && root->right != NULL)
-        return 1 + Max(BTreeDepth(root->left), BTreeDepth(root->right));
+        return 1 + Max(BSTreeDepth(root->left), BSTreeDepth(root->right));
     if (root->left != NULL)
-        return 1 + BTreeDepth(root->left);
+        return 1 + BSTreeDepth(root->left);
     if (root->right != NULL)
-        return 1 + BTreeDepth(root->right);
+        return 1 + BSTreeDepth(root->right);
     
     return 1;
 }
-void BTreePrint(BTreeNode *root)
+void BSTreePrint(BTreeNode *root)
 {
     BTreePrintRec(root, 0);
     printf("--- done ---\n");

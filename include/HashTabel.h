@@ -10,11 +10,6 @@
 
 typedef struct HashTabel HashTabel;
 
-/*
-    Creat a new HashTable
-    - size : to know the size of the hash table needed
-    - hf : not nesesary but for custom HashFunctions
-*/
 HashTabel *NewHT(uint32_t size, CallbackObj_HT callObj);
 void FreeHT(HashTabel **htptr);
 bool HTInsert(HashTabel *ht, const char *constKey, void *value);

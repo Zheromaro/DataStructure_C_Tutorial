@@ -10,6 +10,8 @@
 typedef LLNode StackElement;
 typedef LinkedList Stack;
 
+// TODO: FreeStack, Better PrintStack
+
 Stack *NewStack(int dataSize, CallbackObj_LL callObj);
 void Puch(Stack *stack, void *value);
 void *Pop(Stack *stack);

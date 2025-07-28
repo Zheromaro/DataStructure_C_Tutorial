@@ -260,9 +260,13 @@ void FreeLLNodeData(CallbackFree freeCallback, void *data) {
 void PrintLLNodeData(CallbackPrint printCallback, void *data)
 {
     if (printCallback != NULL)
+    {
 		printCallback(data);
+    }
     else
+    {
         printf("%p", data);
+    }
 }
 bool CompareLLNodeData(CallbackCompare compareCallback, void *data1, void *data2)
 {

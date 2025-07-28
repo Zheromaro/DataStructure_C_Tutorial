@@ -11,7 +11,7 @@ struct TrieNode
     bool terminal;
 };
 
-TEST(Trie, TrieInsertNode) {
+TEST(Trie, TrieAdd) {
     // arrange
     TrieNode *root = nullptr;
     char name1[] = "Zahrawi";
@@ -23,12 +23,12 @@ TEST(Trie, TrieInsertNode) {
     bool insertFail = false;
 
     // act
-    insertSuccessful = TrieInsertNode(&root, name1);
-    insertSuccessful = TrieInsertNode(&root, name2);
-    insertSuccessful = TrieInsertNode(&root, name3);
-    insertSuccessful = TrieInsertNode(&root, name4);
-    insertSuccessful = TrieInsertNode(&root, name5);
-    insertFail = TrieInsertNode(&root, name5);
+    insertSuccessful = TrieAdd(&root, name1);
+    insertSuccessful = TrieAdd(&root, name2);
+    insertSuccessful = TrieAdd(&root, name3);
+    insertSuccessful = TrieAdd(&root, name4);
+    insertSuccessful = TrieAdd(&root, name5);
+    insertFail = TrieAdd(&root, name5);
 
     // expect 
     EXPECT_TRUE(insertSuccessful);
@@ -51,7 +51,7 @@ TEST(Trie, TrieInsertNode) {
         ->children['o']->terminal);
 }
 
-TEST(Trie, TrieDeleteNode) {
+TEST(Trie, TrieRemove) {
     // arrange
     TrieNode *root = nullptr;
     char name1[] = "Zahrawi";
@@ -62,17 +62,17 @@ TEST(Trie, TrieDeleteNode) {
     char name6[] = "Krimo";
     bool insertSuccessful = true;
     bool insertFail = false;
-    TrieInsertNode(&root, name1);
-    TrieInsertNode(&root, name2);
-    TrieInsertNode(&root, name3);
-    TrieInsertNode(&root, name4);
-    TrieInsertNode(&root, name5);
-    TrieInsertNode(&root, name6);
+    TrieAdd(&root, name1);
+    TrieAdd(&root, name2);
+    TrieAdd(&root, name3);
+    TrieAdd(&root, name4);
+    TrieAdd(&root, name5);
+    TrieAdd(&root, name6);
 
     // act
-    TrieDeleteNode(&root, name3);
-    TrieDeleteNode(&root, name5);
-    TrieDeleteNode(&root, name6);
+    TrieRemove(&root, name3);
+    TrieRemove(&root, name5);
+    TrieRemove(&root, name6);
 
     // expect
     EXPECT_TRUE(insertSuccessful);
@@ -92,7 +92,7 @@ TEST(Trie, TrieDeleteNode) {
         , nullptr);
 }
 
-TEST(Trie, TrieHasNode) {
+TEST(Trie, TrieHas) {
     // arrange
     TrieNode *root = nullptr;
     char name1[] = "Zahrawi";
@@ -104,16 +104,16 @@ TEST(Trie, TrieHasNode) {
     bool isHere1 = true;
     bool isHere2 = true;
     bool isNotHere = false;
-    TrieInsertNode(&root, name1);
-    TrieInsertNode(&root, name2);
-    TrieInsertNode(&root, name3);
-    TrieInsertNode(&root, name4);
-    TrieInsertNode(&root, name5);
+    TrieAdd(&root, name1);
+    TrieAdd(&root, name2);
+    TrieAdd(&root, name3);
+    TrieAdd(&root, name4);
+    TrieAdd(&root, name5);
 
     // act
-    isHere1 = TrieHasNode(root, name1);
-    isHere2 = TrieHasNode(root, name1);
-    isNotHere = TrieHasNode(root, name6);
+    isHere1 = TrieHas(root, name1);
+    isHere2 = TrieHas(root, name1);
+    isNotHere = TrieHas(root, name6);
 
     // expect
     EXPECT_TRUE(isHere1);

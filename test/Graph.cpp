@@ -34,25 +34,25 @@ TEST(Graph, NewGraph) {
     }
 }
 
-TEST(Graph, GraphDestroy) {
+TEST(Graph, FreeGraph) {
     // arrange
     Graph *g = NewGraph(20);
 
     // act
-    GraphDestroy(&g);
+    FreeGraph(&g);
 
     // expect
     EXPECT_EQ(g, nullptr);
 }
 
-TEST(Graph, GraphAddEdge) {
+TEST(Graph, GraphInsertEdge) {
     // arrange
     Graph *g = NewGraph(20);
 
     // act
-    GraphAddEdge(g, 0, 1);
-    GraphAddEdge(g, 0, 0);
-    GraphAddEdge(g, 5, 3);
+    GraphInsertEdge(g, 0, 1);
+    GraphInsertEdge(g, 0, 0);
+    GraphInsertEdge(g, 5, 3);
 
     // expect
     for (int from = 0; from < g->numNodes; from++)
@@ -72,11 +72,38 @@ TEST(Graph, GraphAddEdge) {
     }
 }
 
+TEST(Graph, GraphRemoveEdge) {
+    // arrange
+    Graph *g = NewGraph(20);
+    GraphInsertEdge(g, 0, 1);
+    GraphInsertEdge(g, 0, 0);
+    GraphInsertEdge(g, 5, 3);
+
+    // act
+    GraphRemoveEdge(g, 0, 1);
+
+    // expect
+    for (int from = 0; from < g->numNodes; from++)
+    {
+        for (int to = 0; to < g->numNodes; to++)
+        {
+            if (g->edges[from][to])
+            {
+                if(from == 0 && to == 0 ||
+                   from == 5 && to == 3)
+                    EXPECT_TRUE(g->edges[from][to]);
+                else
+                    EXPECT_FALSE(g->edges[from][to]);
+            }
+        }
+    }
+}
+
 TEST(Graph, GraphHasEdge) {
     // arrange
     Graph *g = NewGraph(20);
-    GraphAddEdge(g, 0, 1);
-    GraphAddEdge(g, 0, 0);
+    GraphInsertEdge(g, 0, 1);
+    GraphInsertEdge(g, 0, 0);
     bool have1 = true;
     bool have2 = true;
     bool have3 = true;

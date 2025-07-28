@@ -12,19 +12,19 @@ struct BTreeNode
     BTreeNode *right;
 };
 
-TEST(BinaryTree, BTreeInsert) {
+TEST(BinaryTree, BSTreeAdd) {
     // arrange
     BTreeNode *root = nullptr;
     bool insertSuccessful = true;
 
     // act
-    insertSuccessful = BTreeInsert(&root, 77);
-    insertSuccessful = BTreeInsert(&root, 19);
-    insertSuccessful = BTreeInsert(&root, 22);
-    insertSuccessful = BTreeInsert(&root, 106);
-    insertSuccessful = BTreeInsert(&root, 444);
-    insertSuccessful = BTreeInsert(&root, -568);
-    insertSuccessful = BTreeInsert(&root, -66);
+    insertSuccessful = BSTreeAdd(&root, 77);
+    insertSuccessful = BSTreeAdd(&root, 19);
+    insertSuccessful = BSTreeAdd(&root, 22);
+    insertSuccessful = BSTreeAdd(&root, 106);
+    insertSuccessful = BSTreeAdd(&root, 444);
+    insertSuccessful = BSTreeAdd(&root, -568);
+    insertSuccessful = BSTreeAdd(&root, -66);
 
     // expect    
     EXPECT_TRUE(insertSuccessful);
@@ -37,23 +37,23 @@ TEST(BinaryTree, BTreeInsert) {
     EXPECT_EQ(root->left->left->right->value, -66);
 }
 
-TEST(BinaryTree, BTreeDelete) {
+TEST(BinaryTree, BSTreeRemove) {
     // arrange
     BTreeNode *root = nullptr;
-    BTreeInsert(&root, 77);
-    BTreeInsert(&root, 19);
-    BTreeInsert(&root, 22);
-    BTreeInsert(&root, 106);
-    BTreeInsert(&root, 99);
-    BTreeInsert(&root, 80);
-    BTreeInsert(&root, 444);
-    BTreeInsert(&root, -568);
-    BTreeInsert(&root, -66);
+    BSTreeAdd(&root, 77);
+    BSTreeAdd(&root, 19);
+    BSTreeAdd(&root, 22);
+    BSTreeAdd(&root, 106);
+    BSTreeAdd(&root, 99);
+    BSTreeAdd(&root, 80);
+    BSTreeAdd(&root, 444);
+    BSTreeAdd(&root, -568);
+    BSTreeAdd(&root, -66);
 
     // act
-    BTreeDelete(&root, 77);
-    BTreeDelete(&root, -568);
-    BTreeDelete(&root, 22);
+    BSTreeRemove(&root, 77);
+    BSTreeRemove(&root, -568);
+    BSTreeRemove(&root, 22);
 
 
     // expect    
@@ -64,46 +64,46 @@ TEST(BinaryTree, BTreeDelete) {
     EXPECT_EQ(root->left->right, nullptr); // node 22 soulde be deleted
 }
 
-TEST(BinaryTree, BTreeHasNode) {
+TEST(BinaryTree, BSTreeHas) {
     // arrange
     BTreeNode *root = nullptr;
     bool insertSuccessful = true;
     bool insertFail = false;
-    BTreeInsert(&root, 77);
-    BTreeInsert(&root, 19);
-    BTreeInsert(&root, 22);
-    BTreeInsert(&root, 106);
-    BTreeInsert(&root, 444);
-    BTreeInsert(&root, -568);
-    BTreeInsert(&root, -66);
+    BSTreeAdd(&root, 77);
+    BSTreeAdd(&root, 19);
+    BSTreeAdd(&root, 22);
+    BSTreeAdd(&root, 106);
+    BSTreeAdd(&root, 444);
+    BSTreeAdd(&root, -568);
+    BSTreeAdd(&root, -66);
 
     // act
-    insertSuccessful = BTreeHasNode(root, 77);
-    insertSuccessful = BTreeHasNode(root, 19);
-    insertSuccessful = BTreeHasNode(root, 444);
-    insertFail = BTreeHasNode(root, 4);
-    insertFail = BTreeHasNode(root, 999);
+    insertSuccessful = BSTreeHas(root, 77);
+    insertSuccessful = BSTreeHas(root, 19);
+    insertSuccessful = BSTreeHas(root, 444);
+    insertFail = BSTreeHas(root, 4);
+    insertFail = BSTreeHas(root, 999);
 
     // expect    
     EXPECT_TRUE(insertSuccessful);
     EXPECT_FALSE(insertFail);
 }
 
-TEST(BinaryTree, BTreeDepth) {
+TEST(BinaryTree, BSTreeDepth) {
     // arrange
     BTreeNode *root = nullptr;
     int depth = 0;
-    BTreeInsert(&root, 77);
-    BTreeInsert(&root, 19);
-    BTreeInsert(&root, 22);
-    BTreeInsert(&root, 106);
-    BTreeInsert(&root, 444);
-    BTreeInsert(&root, -568);
-    BTreeInsert(&root, -66);
-    BTreeInsert(&root, -900);
+    BSTreeAdd(&root, 77);
+    BSTreeAdd(&root, 19);
+    BSTreeAdd(&root, 22);
+    BSTreeAdd(&root, 106);
+    BSTreeAdd(&root, 444);
+    BSTreeAdd(&root, -568);
+    BSTreeAdd(&root, -66);
+    BSTreeAdd(&root, -900);
 
     // act
-    depth = BTreeDepth(root);
+    depth = BSTreeDepth(root);
 
     // expect    
     EXPECT_EQ(depth, 4);
