@@ -30,7 +30,7 @@ void freeIntHT(void *value)
 }
 void printIntHT(void *value)
 {
-    printf("%d", *((int*)((HTNode*)value)->value));
+    printf("%s, %d", ((char*)((HTNode*)value)->key), *((int*)((HTNode*)value)->value));
 }
 unsigned int Hash(const char* str, int size)
 {
@@ -197,7 +197,6 @@ TEST_F(HashTabelF, ExternalLink) {
     HTInsert(table, key6, values+5);
     HTInsert(table, key7, values+6);
     HTInsert(table, key8, values+7);
-
     // expect
     bool hasExternalLink = false;
     for (int i = 0; i < size; i++)

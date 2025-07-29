@@ -2,22 +2,22 @@
 
 
 extern "C" {
-#include "Graph.h"
+#include "AMGraph.h"
 }
 
-struct Graph
+struct AMGraph
 {
     int numNodes;
     bool **edges;
 };
 
-TEST(Graph, NewGraph) {
+TEST(AMGraph, NewAMGraph) {
     // arrange
-    Graph *g = NULL;
+    AMGraph *g = NULL;
     int numNodes = 20;
 
     // act
-    g = NewGraph(numNodes);
+    g = NewAMGraph(numNodes);
 
     // expect
     ASSERT_NE(g, nullptr);
@@ -34,25 +34,25 @@ TEST(Graph, NewGraph) {
     }
 }
 
-TEST(Graph, FreeGraph) {
+TEST(AMGraph, FreeAMGraph) {
     // arrange
-    Graph *g = NewGraph(20);
+    AMGraph *g = NewAMGraph(20);
 
     // act
-    FreeGraph(&g);
+    FreeAMGraph(&g);
 
     // expect
     EXPECT_EQ(g, nullptr);
 }
 
-TEST(Graph, GraphInsertEdge) {
+TEST(AMGraph, AMGraphInsertEdge) {
     // arrange
-    Graph *g = NewGraph(20);
+    AMGraph *g = NewAMGraph(20);
 
     // act
-    GraphInsertEdge(g, 0, 1);
-    GraphInsertEdge(g, 0, 0);
-    GraphInsertEdge(g, 5, 3);
+    AMGraphInsertEdge(g, 0, 1);
+    AMGraphInsertEdge(g, 0, 0);
+    AMGraphInsertEdge(g, 5, 3);
 
     // expect
     for (int from = 0; from < g->numNodes; from++)
@@ -72,15 +72,15 @@ TEST(Graph, GraphInsertEdge) {
     }
 }
 
-TEST(Graph, GraphRemoveEdge) {
+TEST(AMGraph, AMGraphRemoveEdge) {
     // arrange
-    Graph *g = NewGraph(20);
-    GraphInsertEdge(g, 0, 1);
-    GraphInsertEdge(g, 0, 0);
-    GraphInsertEdge(g, 5, 3);
+    AMGraph *g = NewAMGraph(20);
+    AMGraphInsertEdge(g, 0, 1);
+    AMGraphInsertEdge(g, 0, 0);
+    AMGraphInsertEdge(g, 5, 3);
 
     // act
-    GraphRemoveEdge(g, 0, 1);
+    AMGraphRemoveEdge(g, 0, 1);
 
     // expect
     for (int from = 0; from < g->numNodes; from++)
@@ -99,19 +99,19 @@ TEST(Graph, GraphRemoveEdge) {
     }
 }
 
-TEST(Graph, GraphHasEdge) {
+TEST(AMGraph, AMGraphHasEdge) {
     // arrange
-    Graph *g = NewGraph(20);
-    GraphInsertEdge(g, 0, 1);
-    GraphInsertEdge(g, 0, 0);
+    AMGraph *g = NewAMGraph(20);
+    AMGraphInsertEdge(g, 0, 1);
+    AMGraphInsertEdge(g, 0, 0);
     bool have1 = true;
     bool have2 = true;
     bool have3 = true;
 
     // act
-    have1 = GraphHasEdge(g, 0, 0);
-    have2 = GraphHasEdge(g, 0, 1);
-    have3 = GraphHasEdge(g, 1, 2);
+    have1 = AMGraphHasEdge(g, 0, 0);
+    have2 = AMGraphHasEdge(g, 0, 1);
+    have3 = AMGraphHasEdge(g, 1, 2);
 
     // expect
     EXPECT_TRUE(have1);

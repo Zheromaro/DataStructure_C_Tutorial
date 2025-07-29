@@ -1,17 +1,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
-#include "Graph.h"
+#include "AMGraph.h"
 
-struct Graph
+struct AMGraph
 {
-    int numNodes;
+    unsigned int numNodes;
     bool **edges;
 };
 
-Graph *NewGraph(int numNodes)
+AMGraph *NewAMGraph(unsigned int numNodes)
 {
-    Graph *g = malloc(sizeof(Graph));
+    AMGraph *g = malloc(sizeof(AMGraph));
     if (g == NULL) exit(EXIT_FAILURE);
     
     g->numNodes = numNodes;
@@ -31,16 +31,16 @@ Graph *NewGraph(int numNodes)
         if (g->edges[i] == NULL) 
         {
             // cleanup again
-            FreeGraph(&g);
+            FreeAMGraph(&g);
             exit(EXIT_FAILURE);
         }   
     }
     
     return g;
 }
-void FreeGraph(Graph **pg)
+void FreeAMGraph(AMGraph **pg)
 {
-    Graph *g = *pg;
+    AMGraph *g = *pg;
     assert(g != NULL);
     
     if (g->edges == NULL)
@@ -63,13 +63,13 @@ void FreeGraph(Graph **pg)
     free(g);
     *pg = NULL;
 }
-bool GraphInsertEdge(Graph *g, unsigned int fromNode, unsigned int toNode)
+bool AMGraphInsertEdge(AMGraph *g, unsigned int fromNode, unsigned int toNode)
 {
     assert(g != NULL);
     assert(fromNode < g->numNodes);
     assert(toNode < g->numNodes);
 
-    if (GraphHasEdge(g, fromNode, toNode))
+    if (AMGraphHasEdge(g, fromNode, toNode))
     {
         return false;
     }
@@ -77,13 +77,13 @@ bool GraphInsertEdge(Graph *g, unsigned int fromNode, unsigned int toNode)
     g->edges[fromNode][toNode] = true;
     return true;
 }
-bool GraphRemoveEdge(Graph *g, unsigned int fromNode, unsigned int toNode)
+bool AMGraphRemoveEdge(AMGraph *g, unsigned int fromNode, unsigned int toNode)
 {
     assert(g != NULL);
     assert(fromNode < g->numNodes);
     assert(toNode < g->numNodes);
 
-    if (GraphHasEdge(g, fromNode, toNode))
+    if (AMGraphHasEdge(g, fromNode, toNode))
     {
         g->edges[fromNode][toNode] = false;
         return true;
@@ -91,7 +91,7 @@ bool GraphRemoveEdge(Graph *g, unsigned int fromNode, unsigned int toNode)
 
     return false;
 }
-bool GraphHasEdge(Graph *g, unsigned int fromNode, unsigned int toNode)
+bool AMGraphHasEdge(AMGraph *g, unsigned int fromNode, unsigned int toNode)
 {
     assert(g != NULL);
     assert(fromNode < g->numNodes);
@@ -99,7 +99,7 @@ bool GraphHasEdge(Graph *g, unsigned int fromNode, unsigned int toNode)
 
     return g->edges[fromNode][toNode];
 }
-void GraphPrint(Graph *g)
+void AMGraphPrint(AMGraph *g)
 {
     printf("digraph {\n");
 
