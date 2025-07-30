@@ -64,7 +64,7 @@ void FreeALGraph(ALGraph **gptr)
     free(g);
     *gptr = NULL;
 }
-bool ALGraphInsertEdge(ALGraph *g, void *fromNode, void *toNode)
+bool ALGraphInsertEdge(ALGraph *g, unsigned int fromNode, unsigned int toNode)
 {
     assert(g != NULL);
     assert(fromNode < g->numNodes);
@@ -78,7 +78,7 @@ bool ALGraphInsertEdge(ALGraph *g, void *fromNode, void *toNode)
     LLAdd(g->elements[fromNode]->list, &toNode);
     return true;
 }
-bool ALGraphRemoveEdge(ALGraph *g, void *fromNode, void *toNode)
+bool ALGraphRemoveEdge(ALGraph *g, unsigned int fromNode, unsigned int toNode)
 {
     assert(g != NULL);
     assert(fromNode < g->numNodes);
@@ -92,7 +92,7 @@ bool ALGraphRemoveEdge(ALGraph *g, void *fromNode, void *toNode)
 
     return false;
 }
-bool ALGraphHasEdge(ALGraph *g, void *fromNode, void *toNode)
+bool ALGraphHasEdge(ALGraph *g, unsigned int fromNode, unsigned int toNode)
 {
     assert(g != NULL);
     assert(fromNode < g->numNodes);
