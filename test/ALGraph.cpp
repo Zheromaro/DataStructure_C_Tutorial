@@ -7,15 +7,14 @@ extern "C" {
 #include "sharedStruct/LLStructImp.h"
 }
 
-#define NULL_NODE INT32_MIN
-typedef struct ALEntry
+typedef struct ALVertex
 {
     LinkedList *list;
-} ALEntry;
+} ALVertex;
 typedef struct ALGraph
 {
     unsigned int numNodes;
-    ALEntry **elements;
+    ALVertex **elements;
 } HashTabel;
 
 TEST(ALGraph, NewALGraph) {

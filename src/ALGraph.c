@@ -6,17 +6,18 @@
 #include "sharedStruct/LLStructImp.h"
 #include "ALGraph.h"
 
-typedef struct ALEntry
-{
+typedef struct ALVertex
+{   
     LinkedList *list;
-} ALEntry;
+} ALVertex;
 typedef struct ALGraph
 {
     unsigned int numNodes;
-    ALEntry **elements;
+    ALVertex **elements;
 } HashTabel;
 
-bool CompareALEntry(void *a, void *b);
+bool CompareALVertex(void *a, void *b);
+void PrintALVertex(void *a);
 
 ALGraph *NewALGraph(int numNodes)
 {
@@ -26,14 +27,15 @@ ALGraph *NewALGraph(int numNodes)
     if (g == NULL) exit(EXIT_FAILURE);
     
     g->numNodes = numNodes;
-    g->elements = calloc(sizeof(ALEntry*), g->numNodes); // note : calloc zeros out the memory
+    g->elements = calloc(sizeof(ALVertex*), g->numNodes); // note : calloc zeros out the memory
     for (int i = 0; i < g->numNodes; i++)
     {
-        g->elements[i] = malloc(sizeof(ALEntry));
+        g->elements[i] = malloc(sizeof(ALVertex));
         if (g->elements[i] == NULL) exit(EXIT_FAILURE);
         
         CallbackObj_LL callObj = {NULL, NULL, NULL};
-        callObj.callbackCompare = CompareALEntry;
+        callObj.callbackCompare = CompareALVertex;
+        callObj.callbackPrint = PrintALVertex;
         g->elements[i]->list = NewLL(sizeof(int), callObj);
     }
     
@@ -62,7 +64,7 @@ void FreeALGraph(ALGraph **gptr)
     free(g);
     *gptr = NULL;
 }
-bool ALGraphInsertEdge(ALGraph *g, unsigned int fromNode, unsigned int toNode)
+bool ALGraphInsertEdge(ALGraph *g, void *fromNode, void *toNode)
 {
     assert(g != NULL);
     assert(fromNode < g->numNodes);
@@ -76,7 +78,7 @@ bool ALGraphInsertEdge(ALGraph *g, unsigned int fromNode, unsigned int toNode)
     LLAdd(g->elements[fromNode]->list, &toNode);
     return true;
 }
-bool ALGraphRemoveEdge(ALGraph *g, unsigned int fromNode, unsigned int toNode)
+bool ALGraphRemoveEdge(ALGraph *g, void *fromNode, void *toNode)
 {
     assert(g != NULL);
     assert(fromNode < g->numNodes);
@@ -90,7 +92,7 @@ bool ALGraphRemoveEdge(ALGraph *g, unsigned int fromNode, unsigned int toNode)
 
     return false;
 }
-bool ALGraphHasEdge(ALGraph *g, unsigned int fromNode, unsigned int toNode)
+bool ALGraphHasEdge(ALGraph *g, void *fromNode, void *toNode)
 {
     assert(g != NULL);
     assert(fromNode < g->numNodes);
@@ -107,6 +109,7 @@ void ALGraphPrint(ALGraph *g)
         LinkedList *list = g->elements[from]->list;
         if (list->head != NULL)
         {
+            printf("%d : ", from);
             LLPrint(list);
         }
     }
@@ -114,7 +117,10 @@ void ALGraphPrint(ALGraph *g)
 }
 
 // private
-bool CompareALEntry(void *a, void *b)
+void PrintALVertex(void *a){
+    printf("%d", *(int*)a);
+}
+bool CompareALVertex(void *a, void *b)
 {
     return  *(int*)a == *(int*)b;
 }
